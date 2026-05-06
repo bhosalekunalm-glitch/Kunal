@@ -1,0 +1,98 @@
+Q1))
+
+
+<!-- index.php -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Employee Form</title>
+</head>
+<body>
+
+<h2>Employee Details Form</h2>
+
+<form method="post" action="display.php">
+    Name: <input type="text" name="name" required><br><br>
+    Salary: <input type="text" name="salary" required><br><br>
+    Designation: <input type="text" name="designation" required><br><br>
+    Address: <textarea name="address" required></textarea><br><br>
+    
+    <input type="submit" value="Submit">
+</form>
+
+</body>
+</html>
+
+
+<!-- index.php -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Employee Form</title>
+</head>
+<body>
+
+<h2>Employee Details Form</h2>
+
+<form method="post" action="display.php">
+    Name: <input type="text" name="name" required><br><br>
+    Salary: <input type="text" name="salary" required><br><br>
+    Designation: <input type="text" name="designation" required><br><br>
+    Address: <textarea name="address" required></textarea><br><br>
+    
+    <input type="submit" value="Submit">
+</form>
+
+</body>
+</html>
+
+Q2))
+
+<?php
+// Define interface
+interface Shape
+{
+    const PI = 3.14;
+
+    public function area();
+    public function volume();
+}
+
+// Implement interface in Cylinder class
+class Cylinder implements Shape
+{
+    private $radius;
+    private $height;
+
+    // Constructor
+    public function __construct($r, $h)
+    {
+        $this->radius = $r;
+        $this->height = $h;
+    }
+
+    // Calculate surface area of cylinder
+    public function area()
+    {
+        return 2 * self::PI * $this->radius * ($this->radius + $this->height);
+    }
+
+    // Calculate volume of cylinder
+    public function volume()
+    {
+        return self::PI * $this->radius * $this->radius * $this->height;
+    }
+}
+
+// Create object
+$c = new Cylinder(7, 10);
+
+// Display results
+echo "<h2>Cylinder Details</h2>";
+echo "Radius = 7 <br>";
+echo "Height = 10 <br><br>";
+
+echo "Surface Area of Cylinder = " . $c->area() . "<br>";
+echo "Volume of Cylinder = " . $c->volume();
+?>
+

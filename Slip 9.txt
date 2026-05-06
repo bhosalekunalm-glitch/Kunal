@@ -1,0 +1,128 @@
+Q1))
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>HTML Display</title>
+</head>
+<body>
+
+    H<sub>2</sub>O
+    <br><br>
+
+    A<sup>2</sup> + B<sup>2</sup> = C<sup>2</sup>
+
+</body>
+</html>
+
+Q2)
+
+-- Create Department Table
+CREATE TABLE Dept (
+    d_no SERIAL PRIMARY KEY,
+    dname VARCHAR(50) UNIQUE NOT NULL,
+    location VARCHAR(50) NOT NULL
+);
+
+-- Create Employee Table
+CREATE TABLE Emp (
+    e_no SERIAL PRIMARY KEY,
+    ename VARCHAR(50) NOT NULL,
+    address VARCHAR(100),
+    phone VARCHAR(15),
+    salary NUMERIC(10,2),
+    d_no INT REFERENCES Dept(d_no)
+);
+
+
+----------------PHP----------------
+
+<?php
+// insert.php
+$conn = pg_connect("host=localhost dbname=postgres user=postgres password=yourpassword");
+
+if (!$conn) {
+    die("Connection Failed");
+}
+
+/* Insert Department Records */
+pg_query($conn, "INSERT INTO Dept(dname, location) VALUES
+('HR', 'Pune'),
+('Sales', 'Mumbai'),
+('IT', 'Bangalore')");
+
+/* Insert Employee Records */
+pg_query($conn, "INSERT INTO Emp(ename, address, phone, salary, d_no) VALUES
+('Amit', 'Pune', '9876543210', 25000, 1),
+('Neha', 'Mumbai', '9876501234', 30000, 2),
+('Rahul', 'Bangalore', '9876512345', 40000, 3),
+('Sneha', 'Pune', '9876523456', 28000, 1),
+('Kiran', 'Bangalore', '9876534567', 45000, 3)");
+
+echo "Records Inserted Successfully";
+
+pg_close($conn);
+?>
+
+
+<!-- form.html -->
+<html>
+<head>
+    <title>Department Salary Statement</title>
+</head>
+<body>
+    <h2>Enter Department Name</h2>
+    <form action="salary.php" method="post">
+        Department Name: <input type="text" name="dname" required>
+        <input type="submit" value="Show Salary Statement">
+    </form>
+</body>
+</html>
+
+
+
+<?php
+// salary.php
+$conn = pg_connect("host=localhost dbname=postgres user=postgres password=yourpassword");
+
+if (!$conn) {
+    die("Connection Failed");
+}
+
+$dname = $_POST['dname'];
+
+$sql = "SELECT e.e_no, e.ename, e.phone, e.salary, d.dname
+        FROM Emp e, Dept d
+        WHERE e.d_no = d.d_no
+        AND d.dname = '$dname'";
+
+$result = pg_query($conn, $sql);
+
+echo "<h2>Salary Statement - Department: $dname</h2>";
+echo "<table border='1' cellpadding='8'>";
+echo "<tr>
+        <th>Emp No</th>
+        <th>Employee Name</th>
+        <th>Phone</th>
+        <th>Salary</th>
+        <th>Department</th>
+      </tr>";
+
+while ($row = pg_fetch_assoc($result)) {
+    echo "<tr>";
+    echo "<td>{$row['e_no']}</td>";
+    echo "<td>{$row['ename']}</td>";
+    echo "<td>{$row['phone']}</td>";
+    echo "<td>{$row['salary']}</td>";
+    echo "<td>{$row['dname']}</td>";
+    echo "</tr>";
+}
+
+echo "</table>";
+
+pg_close($conn);
+?>
+
+
+

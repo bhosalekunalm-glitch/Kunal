@@ -1,0 +1,139 @@
+Q1)
+
+<?php
+echo "<h2>Server Information using Superglobal Variable</h2>";
+
+// a) Client IP Address
+echo "<b>Client IP Address:</b> " . $_SERVER['REMOTE_ADDR'] . "<br><br>";
+
+// b) Browser detection / information
+echo "<b>Browser Information:</b> " . $_SERVER['HTTP_USER_AGENT'] . "<br><br>";
+
+// c) Check whether page is called from HTTP or HTTPS
+if (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] == 'on') {
+    echo "<b>Page Accessed Using:</b> HTTPS";
+} else {
+    echo "<b>Page Accessed Using:</b> HTTP";
+}
+?>
+
+
+
+Q2)
+
+<?php
+// Parent Class
+class Shape {
+    public function area() {
+        return 0;
+    }
+}
+
+// Subclass Triangle
+class Triangle extends Shape {
+    public $base, $height;
+
+    public function __construct($base, $height) {
+        $this->base = $base;
+        $this->height = $height;
+    }
+
+    public function area() {
+        return 0.5 * $this->base * $this->height;
+    }
+}
+
+// Subclass Square
+class Square extends Shape {
+    public $side;
+
+    public function __construct($side) {
+        $this->side = $side;
+    }
+
+    public function area() {
+        return $this->side * $this->side;
+    }
+}
+
+// Subclass Rectangle
+class Rectangle extends Shape {
+    public $length, $width;
+
+    public function __construct($length, $width) {
+        $this->length = $length;
+        $this->width = $width;
+    }
+
+    public function area() {
+        return $this->length * $this->width;
+    }
+}
+
+// Subclass Circle
+class Circle extends Shape {
+    public $radius;
+
+    public function __construct($radius) {
+        $this->radius = $radius;
+    }
+
+    public function area() {
+        return 3.14 * $this->radius * $this->radius;
+    }
+}
+?>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Shape Area Calculator</title>
+</head>
+<body>
+
+<h2>Select Shape</h2>
+
+<form method="post">
+    <input type="radio" name="shape" value="triangle" required> Triangle<br>
+    <input type="radio" name="shape" value="square"> Square<br>
+    <input type="radio" name="shape" value="rectangle"> Rectangle<br>
+    <input type="radio" name="shape" value="circle"> Circle<br><br>
+
+    Enter Value 1: <input type="text" name="val1" required><br><br>
+    Enter Value 2 (if needed): <input type="text" name="val2"><br><br>
+
+    <input type="submit" name="submit" value="Calculate Area">
+</form>
+
+<?php
+if (isset($_POST['submit'])) {
+    $shape = $_POST['shape'];
+    $val1 = $_POST['val1'];
+    $val2 = $_POST['val2'];
+
+    switch ($shape) {
+        case "triangle":
+            $obj = new Triangle($val1, $val2);
+            echo "<h3>Area of Triangle = " . $obj->area() . "</h3>";
+            break;
+
+        case "square":
+            $obj = new Square($val1);
+            echo "<h3>Area of Square = " . $obj->area() . "</h3>";
+            break;
+
+        case "rectangle":
+            $obj = new Rectangle($val1, $val2);
+            echo "<h3>Area of Rectangle = " . $obj->area() . "</h3>";
+            break;
+
+        case "circle":
+            $obj = new Circle($val1);
+            echo "<h3>Area of Circle = " . $obj->area() . "</h3>";
+            break;
+    }
+}
+?>
+
+</body>
+</html>

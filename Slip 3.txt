@@ -1,0 +1,114 @@
+Q1)
+----------XML-------------
+
+<?xml version="1.0" encoding="UTF-8"?>
+<Empdetails>
+    <Employee EMPno="101" Empname="Rahul Sharma">
+        <Salary>35000</Salary>
+        <Designation>Software Engineer</Designation>
+    </Employee>
+
+    <Employee EMPno="102" Empname="Priya Patil">
+        <Salary>42000</Salary>
+        <Designation>System Analyst</Designation>
+    </Employee>
+
+    <Employee EMPno="103" Empname="Amit Joshi">
+        <Salary>30000</Salary>
+        <Designation>Web Developer</Designation>
+    </Employee>
+
+    <Employee EMPno="104" Empname="Sneha Kulkarni">
+        <Salary>50000</Salary>
+        <Designation>Project Manager</Designation>
+    </Employee>
+
+    <Employee EMPno="105" Empname="Neha Desai">
+        <Salary>28000</Salary>
+        <Designation>HR Executive</Designation>
+    </Employee>
+</Empdetails>
+
+
+
+Q2)
+-------------PHP----------
+
+<?php
+session_start();
+
+// Correct username and password
+$correct_username = "admin";
+$correct_password = "1234";
+
+// Initialize session attempts
+if (!isset($_SESSION['attempts'])) {
+    $_SESSION['attempts'] = 0;
+}
+
+// Check if form is submitted
+if (isset($_POST['login'])) {
+    $username = $_POST['username'];
+    $password = $_POST['password'];
+
+    // Check credentials
+    if ($username == $correct_username && $password == $correct_password) {
+        $_SESSION['loggedin'] = true;
+    } else {
+        $_SESSION['attempts']++;
+        $error = "Invalid Username or Password!";
+    }
+}
+?>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login Form</title>
+</head>
+<body>
+
+<?php
+// If user logged in successfully
+if (isset($_SESSION['loggedin']) && $_SESSION['loggedin'] == true) {
+?>
+    <form>
+        <h2>Welcome Message</h2>
+        <p>Welcome, Login Successful!</p>
+    </form>
+
+<?php
+}
+// If attempts are less than 3, show login form
+else if ($_SESSION['attempts'] < 3) {
+?>
+    <form method="post">
+        <h2>Login Form</h2>
+
+        <label>Username:</label>
+        <input type="text" name="username" required><br><br>
+
+        <label>Password:</label>
+        <input type="password" name="password" required><br><br>
+
+        <input type="submit" name="login" value="Login">
+    </form>
+
+    <?php
+    if (isset($error)) {
+        echo "<p style='color:red;'>$error</p>";
+        echo "<p>Remaining Attempts: " . (3 - $_SESSION['attempts']) . "</p>";
+    }
+    ?>
+
+<?php
+}
+// If attempts exceed 3
+else {
+    echo "<h3 style='color:red;'>Error: You have exceeded maximum login attempts!</h3>";
+    session_destroy();
+}
+?>
+
+</body>
+</html>

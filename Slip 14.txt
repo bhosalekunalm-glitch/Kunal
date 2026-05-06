@@ -1,0 +1,82 @@
+Q1))
+
+
+<?php
+// a) Client IP Address
+$client_ip = $_SERVER['REMOTE_ADDR'];
+
+// b) Browser detection / information
+$browser_info = $_SERVER['HTTP_USER_AGENT'];
+
+// c) Check whether page is called from HTTP or HTTPS
+if (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] == 'on') {
+    $protocol = "HTTPS";
+} else {
+    $protocol = "HTTP";
+}
+?>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Server Information using Superglobals</title>
+</head>
+<body>
+
+<h2>Server Information using PHP Superglobal Variable</h2>
+
+<?php
+echo "<b>Client IP Address:</b> " . $client_ip . "<br><br>";
+echo "<b>Browser Information:</b> " . $browser_info . "<br><br>";
+echo "<b>Page Access Protocol:</b> " . $protocol . "<br>";
+?>
+
+</body>
+</html>
+
+
+Q2))
+
+
+<?php
+// Initialize empty stack
+$stack = array();
+
+// Menu Driven Stack Operations
+echo "<h2>Menu Driven Program for Stack Operations</h2>";
+echo "1. Insert (Push) Element into Stack <br>";
+echo "2. Delete (Pop) Element from Stack <br><br>";
+
+// Change choice here: 1 for Push, 2 for Pop
+$choice = 1;
+
+switch($choice)
+{
+    case 1:
+        $element = 50;   // Element to insert
+        array_push($stack, $element);
+        echo "<b>Inserted Element:</b> $element <br>";
+        echo "<b>Stack after Push:</b><pre>";
+        print_r($stack);
+        echo "</pre>";
+        break;
+
+    case 2:
+        // Add some elements first for pop operation
+        $stack = array(10, 20, 30, 40);
+
+        echo "<b>Original Stack:</b><pre>";
+        print_r($stack);
+        echo "</pre>";
+
+        $deleted = array_pop($stack);
+        echo "<b>Deleted Element:</b> $deleted <br>";
+        echo "<b>Stack after Pop:</b><pre>";
+        print_r($stack);
+        echo "</pre>";
+        break;
+
+    default:
+        echo "Invalid Choice!";
+}
+?>

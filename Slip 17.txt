@@ -1,0 +1,137 @@
+Q1))
+
+<?php
+$num = 1;
+
+// Outer loop for rows
+for ($i = 1; $i <= 4; $i++) 
+{
+    // Inner loop for columns
+    for ($j = 1; $j <= $i; $j++) 
+    {
+        echo $num . " ";
+        $num++;
+    }
+    echo "<br>";
+}
+?>
+
+
+Q2)
+
+<?php
+/* =========================
+   DATABASE (3NF) STRUCTURE
+   =========================
+
+CREATE DATABASE HospitalDB;
+USE HospitalDB;
+
+-- Hospital Table
+CREATE TABLE Hospital (
+    hosp_no INT PRIMARY KEY,
+    hname VARCHAR(50) NOT NULL,
+    hcity VARCHAR(50) NOT NULL
+);
+
+-- Doctor Table
+CREATE TABLE Doctor (
+    doc_no INT PRIMARY KEY,
+    dname VARCHAR(50) NOT NULL,
+    address VARCHAR(100),
+    city VARCHAR(50),
+    area VARCHAR(50),
+    hosp_no INT,
+    FOREIGN KEY (hosp_no) REFERENCES Hospital(hosp_no)
+);
+
+-- Sample Data
+INSERT INTO Hospital VALUES
+(1,'Ruby Hall Clinic','Pune'),
+(2,'Sahyadri Hospital','Pune'),
+(3,'AIIMS','Delhi');
+
+INSERT INTO Doctor VALUES
+(101,'Dr. Amit Shah','FC Road','Pune','Shivajinagar',1),
+(102,'Dr. Neha Patil','JM Road','Pune','Deccan',1),
+(103,'Dr. Rohan Kulkarni','Kothrud','Pune','Kothrud',2),
+(104,'Dr. Priya Mehta','Karve Road','Pune','Erandwane',2),
+(105,'Dr. Raj Verma','Ring Road','Delhi','Rohini',3);
+*/
+?>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Doctors Visiting Hospital</title>
+    <style>
+        table { border-collapse: collapse; width: 70%; }
+        th, td { border: 1px solid black; padding: 8px; text-align: center; }
+        th { background: #f2f2f2; }
+    </style>
+</head>
+<body>
+
+<h2>Doctors Visiting to Hospital</h2>
+
+<form method="post">
+    Enter Hospital Name:
+    <input type="text" name="hname" required>
+    <input type="submit" value="Show Doctors">
+</form>
+<br>
+
+<?php
+if ($_SERVER["REQUEST_METHOD"] == "POST")
+{
+    $conn = mysqli_connect("localhost", "root", "", "HospitalDB");
+
+    if (!$conn) {
+        die("Connection failed: " . mysqli_connect_error());
+    }
+
+    $hname = $_POST['hname'];
+
+    $sql = "SELECT d.doc_no, d.dname, d.address, d.city, d.area, h.hname
+            FROM Doctor d
+            JOIN Hospital h ON d.hosp_no = h.hosp_no
+            WHERE h.hname = '$hname'";
+
+    $result = mysqli_query($conn, $sql);
+
+    if (mysqli_num_rows($result) > 0)
+    {
+        echo "<table>";
+        echo "<tr>
+                <th>Doctor No</th>
+                <th>Doctor Name</th>
+                <th>Address</th>
+                <th>City</th>
+                <th>Area</th>
+                <th>Hospital Name</th>
+              </tr>";
+
+        while($row = mysqli_fetch_assoc($result))
+        {
+            echo "<tr>";
+            echo "<td>".$row['doc_no']."</td>";
+            echo "<td>".$row['dname']."</td>";
+            echo "<td>".$row['address']."</td>";
+            echo "<td>".$row['city']."</td>";
+            echo "<td>".$row['area']."</td>";
+            echo "<td>".$row['hname']."</td>";
+            echo "</tr>";
+        }
+        echo "</table>";
+    }
+    else
+    {
+        echo "No doctors found for this hospital.";
+    }
+
+    mysqli_close($conn);
+}
+?>
+
+</body>
+</html>

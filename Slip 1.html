@@ -1,0 +1,197 @@
+Q1)
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My City</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f8ff;
+            text-align: center;
+            margin: 20px;
+        }
+
+        h1 {
+            color: red;
+            font-size: 42px;
+            margin-bottom: 30px;
+        }
+
+        .landmark {
+            margin: 30px 0;
+        }
+
+        .landmark h2 {
+            margin-bottom: 10px;
+        }
+
+        .shanivar {
+            color: blue;
+            font-family: Georgia, serif;
+            font-style: italic;
+        }
+
+        .dagdusheth {
+            color: green;
+            font-family: "Courier New", monospace;
+            font-weight: bold;
+        }
+
+        .aga {
+            color: purple;
+            font-family: Verdana, sans-serif;
+            text-decoration: underline;
+        }
+
+        img {
+            width: 300px;
+            height: 200px;
+            border-radius: 10px;
+            border: 2px solid #333;
+            cursor: pointer;
+        }
+
+        .history {
+            display: none;
+            margin-top: 10px;
+            font-size: 16px;
+            color: #333;
+            width: 70%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- City Name -->
+    <h1>Pune</h1>
+
+    <!-- Landmark 1 -->
+    <div class="landmark">
+        <h2 class="shanivar">Shaniwar Wada</h2>
+        <a href="javascript:void(0);" onclick="toggleHistory('history1')">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/5/5b/Shaniwarwada_Pune.jpg" alt="Shaniwar Wada">
+        </a>
+        <p id="history1" class="history">
+            Shaniwar Wada is a historical fortification in Pune built in 1732. It was the seat of the Peshwas of the Maratha Empire and is one of the most famous landmarks of Pune.
+        </p>
+    </div>
+
+    <!-- Landmark 2 -->
+    <div class="landmark">
+        <h2 class="dagdusheth">Dagdusheth Halwai Ganpati</h2>
+        <a href="javascript:void(0);" onclick="toggleHistory('history2')">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/3/35/Dagdusheth_Ganpati.jpg" alt="Dagdusheth Halwai Ganpati">
+        </a>
+        <p id="history2" class="history">
+            Dagdusheth Halwai Ganpati is one of the most famous Ganesh temples in Pune. It was established over 100 years ago and is known for its grand celebrations during Ganesh Festival.
+        </p>
+    </div>
+
+    <!-- Landmark 3 -->
+    <div class="landmark">
+        <h2 class="aga">Aga Khan Palace</h2>
+        <a href="javascript:void(0);" onclick="toggleHistory('history3')">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/0/08/Aga_Khan_Palace_Pune.jpg" alt="Aga Khan Palace">
+        </a>
+        <p id="history3" class="history">
+            Aga Khan Palace was built in 1892 by Sultan Muhammed Shah Aga Khan III. It is an important historical monument where Mahatma Gandhi was imprisoned during the Quit India Movement.
+        </p>
+    </div>
+
+    <script>
+        function toggleHistory(id) {
+            let historyText = document.getElementById(id);
+
+            if (historyText.style.display === "none" || historyText.style.display === "") {
+                historyText.style.display = "block";
+            } else {
+                historyText.style.display = "none";
+            }
+        }
+    </script>
+
+</body>
+</html>
+
+
+
+Q2)
+
+----------------XML-----------------
+
+<!-- BOOK.xml -->
+<?xml version="1.0" encoding="UTF-8"?>
+<BookInfo>
+    <Book>
+        <BookNo>101</BookNo>
+        <BookName>Python Programming</BookName>
+        <AuthorName>John Smith</AuthorName>
+        <Price>450</Price>
+        <Year>2020</Year>
+    </Book>
+
+    <Book>
+        <BookNo>102</BookNo>
+        <BookName>Web Development</BookName>
+        <AuthorName>David Miller</AuthorName>
+        <Price>550</Price>
+        <Year>2021</Year>
+    </Book>
+
+    <Book>
+        <BookNo>103</BookNo>
+        <BookName>Database Systems</BookName>
+        <AuthorName>James Brown</AuthorName>
+        <Price>600</Price>
+        <Year>2019</Year>
+    </Book>
+
+    <Book>
+        <BookNo>104</BookNo>
+        <BookName>Java Basics</BookName>
+        <AuthorName>Emily Clark</AuthorName>
+        <Price>400</Price>
+        <Year>2018</Year>
+    </Book>
+
+    <Book>
+        <BookNo>105</BookNo>
+        <BookName>Cloud Computing</BookName>
+        <AuthorName>Michael Lee</AuthorName>
+        <Price>700</Price>
+        <Year>2022</Year>
+    </Book>
+</BookInfo>
+
+------------------------PHP-------------------------
+
+<?php
+// readbook.php
+
+$xml = new DOMDocument();
+$xml->load("BOOK.xml");
+
+$books = $xml->getElementsByTagName("Book");
+
+echo "<h2>Book Information</h2>";
+
+foreach ($books as $book) {
+    $bookNo = $book->getElementsByTagName("BookNo")->item(0)->nodeValue;
+    $bookName = $book->getElementsByTagName("BookName")->item(0)->nodeValue;
+    $authorName = $book->getElementsByTagName("AuthorName")->item(0)->nodeValue;
+    $price = $book->getElementsByTagName("Price")->item(0)->nodeValue;
+    $year = $book->getElementsByTagName("Year")->item(0)->nodeValue;
+
+    echo "<b>Book No:</b> " . $bookNo . "<br>";
+    echo "<b>Book Name:</b> " . $bookName . "<br>";
+    echo "<b>Author Name:</b> " . $authorName . "<br>";
+    echo "<b>Price:</b> " . $price . "<br>";
+    echo "<b>Year:</b> " . $year . "<br>";
+    echo "<hr>";
+}
+?>

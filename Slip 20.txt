@@ -1,0 +1,132 @@
+Q1))
+
+<?php
+// Function to calculate factorial
+function factorial($n)
+{
+    if ($n < 0) {
+        return "Factorial not possible for negative numbers";
+    }
+
+    $fact = 1;
+    for ($i = 1; $i <= $n; $i++) {
+        $fact *= $i;
+    }
+    return $fact;
+}
+?>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Factorial of a Number</title>
+</head>
+<body>
+
+<h2>Factorial Calculator</h2>
+
+<form method="post">
+    Enter a Number:
+    <input type="number" name="num" min="0" required>
+    <input type="submit" value="Find Factorial">
+</form>
+
+<?php
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    $num = $_POST['num'];
+    echo "<h3>Factorial of $num = " . factorial($num) . "</h3>";
+}
+?>
+
+</body>
+</html>
+
+
+
+Q2))
+
+<?php
+// login.php
+session_start();
+
+// Correct login credentials
+$valid_user = "admin";
+$valid_pass = "1234";
+
+// Initialize session attempts
+if (!isset($_SESSION['attempts'])) {
+    $_SESSION['attempts'] = 0;
+}
+
+$error = "";
+
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    $username = $_POST['username'];
+    $password = $_POST['password'];
+
+    if ($username == $valid_user && $password == $valid_pass) {
+        $_SESSION['attempts'] = 0;   // reset attempts
+        $_SESSION['user'] = $username;
+        header("Location: welcome.php");
+        exit();
+    } else {
+        $_SESSION['attempts']++;
+        $error = "Invalid Username or Password!";
+    }
+}
+?>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login Form</title>
+</head>
+<body>
+
+<h2>Login Form</h2>
+
+<?php
+if ($_SESSION['attempts'] >= 3) {
+    echo "<p style='color:red;'>Error: You have exceeded 3 login attempts.</p>";
+} else {
+    if ($error != "") {
+        echo "<p style='color:red;'>$error</p>";
+    }
+?>
+
+<form method="post" action="">
+    Username: <input type="text" name="username" required><br><br>
+    Password: <input type="password" name="password" required><br><br>
+    <input type="submit" value="Login">
+</form>
+
+<?php } ?>
+
+</body>
+</html>
+c
+
+<?php
+// welcome.php
+session_start();
+
+if (!isset($_SESSION['user'])) {
+    header("Location: login.php");
+    exit();
+}
+?>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Welcome Page</title>
+</head>
+<body>
+
+<h2>Welcome Message</h2>
+<form>
+    <p>Welcome, <?php echo $_SESSION['user']; ?>! Login Successful.</p>
+</form>
+
+</body>
+</html>

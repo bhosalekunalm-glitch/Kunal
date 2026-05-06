@@ -1,0 +1,145 @@
+Q1)
+
+<?php
+function factorial($n)
+{
+    $fact = 1;
+    for ($i = 1; $i <= $n; $i++) {
+        $fact = $fact * $i;
+    }
+    return $fact;
+}
+
+if (isset($_POST['submit'])) {
+    $num = $_POST['num'];
+    echo "Factorial of $num is = " . factorial($num);
+}
+?>
+
+<html>
+<head>
+    <title>Factorial Program</title>
+</head>
+<body>
+
+<form method="post">
+    Enter Number: <input type="text" name="num">
+    <input type="submit" name="submit" value="Find Factorial">
+</form>
+
+</body>
+</html>
+
+
+Q2)
+
+<!-- page1.php -->
+<?php
+session_start();
+
+if (isset($_POST['next'])) {
+    $_SESSION['eno'] = $_POST['eno'];
+    $_SESSION['ename'] = $_POST['ename'];
+    $_SESSION['address'] = $_POST['address'];
+    header("Location: page2.php");
+}
+?>
+
+<html>
+<head>
+    <title>Employee Details</title>
+</head>
+<body>
+    <h2>Enter Employee Details</h2>
+    <form method="post">
+        Employee No: <input type="text" name="eno"><br><br>
+        Employee Name: <input type="text" name="ename"><br><br>
+        Address: <textarea name="address"></textarea><br><br>
+        <input type="submit" name="next" value="Next">
+    </form>
+</body>
+</html>
+
+
+<!-- page2.php -->
+<?php
+session_start();
+
+if (isset($_POST['next'])) {
+    $_SESSION['basic'] = $_POST['basic'];
+    $_SESSION['da'] = $_POST['da'];
+    $_SESSION['hra'] = $_POST['hra'];
+    header("Location: page3.php");
+}
+?>
+
+<html>
+<head>
+    <title>Earning Details</title>
+</head>
+<body>
+    <h2>Enter Earning Details</h2>
+    <form method="post">
+        Basic: <input type="text" name="basic"><br><br>
+        DA: <input type="text" name="da"><br><br>
+        HRA: <input type="text" name="hra"><br><br>
+        <input type="submit" name="next" value="Next">
+    </form>
+</body>
+</html>
+
+
+<!-- page3.php -->
+<?php
+session_start();
+
+$eno = $_SESSION['eno'];
+$ename = $_SESSION['ename'];
+$address = $_SESSION['address'];
+$basic = $_SESSION['basic'];
+$da = $_SESSION['da'];
+$hra = $_SESSION['hra'];
+
+$total = $basic + $da + $hra;
+?>
+
+<html>
+<head>
+    <title>Employee Information</title>
+</head>
+<body>
+    <h2>Employee Information</h2>
+
+    <table border="1" cellpadding="10">
+        <tr>
+            <th>Employee No</th>
+            <td><?php echo $eno; ?></td>
+        </tr>
+        <tr>
+            <th>Employee Name</th>
+            <td><?php echo $ename; ?></td>
+        </tr>
+        <tr>
+            <th>Address</th>
+            <td><?php echo $address; ?></td>
+        </tr>
+        <tr>
+            <th>Basic</th>
+            <td><?php echo $basic; ?></td>
+        </tr>
+        <tr>
+            <th>DA</th>
+            <td><?php echo $da; ?></td>
+        </tr>
+        <tr>
+            <th>HRA</th>
+            <td><?php echo $hra; ?></td>
+        </tr>
+        <tr>
+            <th>Total</th>
+            <td><?php echo $total; ?></td>
+        </tr>
+    </table>
+
+</body>
+</html>

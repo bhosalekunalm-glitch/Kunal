@@ -1,0 +1,101 @@
+Q1))
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Courses Available in College</title>
+</head>
+<body>
+
+<h2>Courses Available in Our College</h2>
+
+<!-- Ordered List -->
+<h3>Ordered List of Courses</h3>
+<ol>
+    <li>BCA</li>
+    <li>BBA</li>
+    <li>B.Sc Computer Science</li>
+    <li>B.Com</li>
+    <li>MCA</li>
+    <li>MBA</li>
+</ol>
+
+<!-- Unordered List -->
+<h3>Unordered List of Courses</h3>
+<ul>
+    <li>BCA</li>
+    <li>BBA</li>
+    <li>B.Sc Computer Science</li>
+    <li>B.Com</li>
+    <li>MCA</li>
+    <li>MBA</li>
+</ul>
+
+</body>
+</html>
+
+Q2))
+
+<?php
+session_start();
+
+// Correct username and password
+$correct_user = "admin";
+$correct_pass = "1234";
+
+// Initialize attempt counter
+if (!isset($_SESSION['attempts'])) {
+    $_SESSION['attempts'] = 0;
+}
+
+// If form submitted
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    $username = $_POST['username'];
+    $password = $_POST['password'];
+
+    if ($username == $correct_user && $password == $correct_pass) {
+        $_SESSION['attempts'] = 0;   // reset attempts on success
+        header("Location: welcome.php");
+        exit();
+    } else {
+        $_SESSION['attempts']++;
+        $error = "Invalid Username or Password!";
+    }
+}
+?>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login Form</title>
+</head>
+<body>
+
+<h2>Login Form</h2>
+
+<?php
+if (isset($error)) {
+    echo "<p style='color:red;'>$error</p>";
+}
+
+if ($_SESSION['attempts'] < 3) {
+?>
+    <form method="post">
+        Username: <input type="text" name="username" required><br><br>
+        Password: <input type="password" name="password" required><br><br>
+        <input type="submit" value="Login">
+    </form>
+<?php
+} else {
+    echo "<p style='color:red;'>You have exceeded 3 login attempts!</p>";
+}
+?>
+
+</body>
+</html>
+
+<?php
+// welcome.php
+session_start();
+echo "<h2>Welcome! Login Successful.</h2>";
+?>

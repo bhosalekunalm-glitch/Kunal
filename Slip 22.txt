@@ -1,0 +1,117 @@
+Q1))
+
+<?php
+// a) Client IP Address
+$client_ip = $_SERVER['REMOTE_ADDR'];
+
+// b) Browser Detection / Information
+$browser_info = $_SERVER['HTTP_USER_AGENT'];
+
+// c) Check whether page is called from HTTP or HTTPS
+if (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] == 'on') {
+    $protocol = "HTTPS";
+} else {
+    $protocol = "HTTP";
+}
+
+echo "<h2>Client Information</h2>";
+
+echo "<b>Client IP Address:</b> " . $client_ip . "<br><br>";
+
+echo "<b>Browser Information:</b> " . $browser_info . "<br><br>";
+
+echo "<b>Page Accessed Through:</b> " . $protocol;
+?>
+
+
+
+Q2)
+
+
+--------------------XML---------------------------
+
+<?xml version="1.0" encoding="UTF-8"?>
+<BookInfo>
+    <Book>
+        <BookNo>101</BookNo>
+        <BookName>Let Us C</BookName>
+        <AuthorName>Yashavant Kanetkar</AuthorName>
+        <Price>450</Price>
+        <Year>2020</Year>
+    </Book>
+
+    <Book>
+        <BookNo>102</BookNo>
+        <BookName>Java Programming</BookName>
+        <AuthorName>Herbert Schildt</AuthorName>
+        <Price>550</Price>
+        <Year>2021</Year>
+    </Book>
+
+    <Book>
+        <BookNo>103</BookNo>
+        <BookName>Python Basics</BookName>
+        <AuthorName>Guido Rossum</AuthorName>
+        <Price>400</Price>
+        <Year>2022</Year>
+    </Book>
+
+    <Book>
+        <BookNo>104</BookNo>
+        <BookName>Database System</BookName>
+        <AuthorName>Korth</AuthorName>
+        <Price>600</Price>
+        <Year>2019</Year>
+    </Book>
+
+    <Book>
+        <BookNo>105</BookNo>
+        <BookName>Web Technology</BookName>
+        <AuthorName>Ivan Bayross</AuthorName>
+        <Price>500</Price>
+        <Year>2023</Year>
+    </Book>
+</BookInfo>
+
+
+---------------------------------PHP-----------------------------
+
+<?php
+// Create DOMDocument object
+$doc = new DOMDocument();
+
+// Load XML file
+$doc->load("BOOK.xml");
+
+// Get all Book nodes
+$books = $doc->getElementsByTagName("Book");
+
+echo "<h2>Book Information</h2>";
+echo "<table border='1' cellpadding='10' cellspacing='0'>";
+echo "<tr>
+        <th>Book No</th>
+        <th>Book Name</th>
+        <th>Author Name</th>
+        <th>Price</th>
+        <th>Year</th>
+      </tr>";
+
+// Loop through each Book node
+foreach ($books as $book) {
+    $bookNo = $book->getElementsByTagName("BookNo")->item(0)->nodeValue;
+    $bookName = $book->getElementsByTagName("BookName")->item(0)->nodeValue;
+    $authorName = $book->getElementsByTagName("AuthorName")->item(0)->nodeValue;
+    $price = $book->getElementsByTagName("Price")->item(0)->nodeValue;
+    $year = $book->getElementsByTagName("Year")->item(0)->nodeValue;
+
+    echo "<tr>";
+    echo "<td>$bookNo</td>";
+    echo "<td>$bookName</td>";
+    echo "<td>$authorName</td>";
+    echo "<td>$price</td>";
+    echo "<td>$year</td>";
+    echo "</tr>";
+}
+
+echo "</table>";
+?>

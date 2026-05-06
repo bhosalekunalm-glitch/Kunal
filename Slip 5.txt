@@ -1,0 +1,124 @@
+Q1)
+
+<!-- form.php -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Employee Form</title>
+</head>
+<body>
+
+    <h2>Enter Employee Details</h2>
+
+    <form action="display.php" method="post">
+        Name: <input type="text" name="name" required><br><br>
+        Salary: <input type="text" name="salary" required><br><br>
+        Designation: <input type="text" name="designation" required><br><br>
+        Address: <textarea name="address" required></textarea><br><br>
+
+        <input type="submit" value="Submit">
+    </form>
+
+</body>
+</html>
+
+<!-- display.php -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Employee Details</title>
+</head>
+<body>
+
+    <h2>Employee Details</h2>
+
+    <?php
+        echo "<b>Name:</b> " . $_POST['name'] . "<br><br>";
+        echo "<b>Salary:</b> " . $_POST['salary'] . "<br><br>";
+        echo "<b>Designation:</b> " . $_POST['designation'] . "<br><br>";
+        echo "<b>Address:</b> " . $_POST['address'] . "<br><br>";
+    ?>
+
+</body>
+</html>
+
+
+Q2)
+
+-- Create tables in 3NF
+
+CREATE TABLE Hospital (
+    hosp_no SERIAL PRIMARY KEY,
+    hname VARCHAR(50) UNIQUE NOT NULL,
+    hcity VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE Doctor (
+    doc_no SERIAL PRIMARY KEY,
+    dname VARCHAR(50) NOT NULL,
+    address VARCHAR(100),
+    city VARCHAR(50),
+    area VARCHAR(50),
+    hosp_no INT REFERENCES Hospital(hosp_no)
+);
+
+<!-- search.html -->
+<html>
+<head>
+    <title>Doctor Search</title>
+</head>
+<body>
+    <h2>Search Doctors by Hospital</h2>
+    <form action="show.php" method="post">
+        Enter Hospital Name:
+        <input type="text" name="hname" required>
+        <input type="submit" value="Show Doctors">
+    </form>
+</body>
+</html>
+
+
+-------------PHP-------------
+<?php
+// show.php
+
+$conn = pg_connect("host=localhost dbname=postgres user=postgres password=yourpassword");
+
+if (!$conn) {
+    die("Database Connection Failed");
+}
+
+$hospital = $_POST['hname'];
+
+$sql = "SELECT d.doc_no, d.dname, d.address, d.city, d.area
+        FROM Doctor d, Hospital h
+        WHERE d.hosp_no = h.hosp_no
+        AND h.hname = '$hospital'";
+
+$result = pg_query($conn, $sql);
+
+echo "<h2>Doctor List for Hospital: $hospital</h2>";
+
+echo "<table border='1' cellspacing='0' cellpadding='8'>";
+echo "<tr>
+        <th>Doctor No</th>
+        <th>Name</th>
+        <th>Address</th>
+        <th>City</th>
+        <th>Area</th>
+      </tr>";
+
+while ($row = pg_fetch_assoc($result)) {
+    echo "<tr>";
+    echo "<td>{$row['doc_no']}</td>";
+    echo "<td>{$row['dname']}</td>";
+    echo "<td>{$row['address']}</td>";
+    echo "<td>{$row['city']}</td>";
+    echo "<td>{$row['area']}</td>";
+    echo "</tr>";
+}
+
+echo "</table>";
+
+pg_close($conn);
+?>

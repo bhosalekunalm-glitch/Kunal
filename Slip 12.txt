@@ -1,0 +1,87 @@
+Q1))
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Image Border using CSS</title>
+    <style>
+        img {
+            width: 180px;
+            height: 120px;
+            border: 4px dashed red;
+        }
+    </style>
+</head>
+<body>
+
+    <img src="webtechnology.jpg" alt="Web Technology">
+
+</body>
+</html>
+
+Q2)
+
+
+<?php
+$result1 = $result2 = $append = $reverse = "";
+
+if (isset($_POST['submit'])) {
+    $str1 = $_POST['str1'];
+    $str2 = $_POST['str2'];
+    $pos  = $_POST['pos'];
+
+    // Compare using == operator
+    if ($str1 == $str2)
+        $result1 = "Strings are Equal using == operator";
+    else
+        $result1 = "Strings are Not Equal using == operator";
+
+    // Compare using strcmp()
+    if (strcmp($str1, $str2) == 0)
+        $result2 = "Strings are Equal using strcmp()";
+    else
+        $result2 = "Strings are Not Equal using strcmp()";
+
+    // Append second string to first string
+    $append = $str1 . $str2;
+
+    // Reverse from selected position
+    $first = substr($str1, 0, $pos);
+    $second = substr($str1, $pos);
+    $reverse = $first . strrev($second);
+}
+?>
+
+<html>
+<head>
+    <title>String Operations</title>
+</head>
+<body>
+    <form method="post">
+        Enter First String:
+        <input type="text" name="str1"><br><br>
+
+        Enter Second String:
+        <input type="text" name="str2"><br><br>
+
+        Reverse from Position:
+        <input type="radio" name="pos" value="0" checked> 0
+        <input type="radio" name="pos" value="1"> 1
+        <input type="radio" name="pos" value="2"> 2
+        <input type="radio" name="pos" value="3"> 3
+        <br><br>
+
+        <input type="submit" name="submit" value="Submit">
+    </form>
+
+<?php
+if (isset($_POST['submit'])) {
+    echo "<br>$result1";
+    echo "<br>$result2";
+    echo "<br>Appended String: $append";
+    echo "<br>Reversed from Position $pos : $reverse";
+}
+?>
+
+</body>
+</html>

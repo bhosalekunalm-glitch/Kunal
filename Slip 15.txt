@@ -1,0 +1,86 @@
+Q1)
+
+<?php
+// Create XML object
+$xml = new SimpleXMLElement('<Empdetails/>');
+
+// Add Employee element with attributes
+$employee = $xml->addChild('Employee');
+$employee->addAttribute('EMPno', '101');
+$employee->addAttribute('Empname', 'Omkar');
+
+// Add child elements
+$employee->addChild('Salary', '25000');
+$employee->addChild('Designation', 'Web Developer');
+
+// Save XML file as Employee.xml
+$xml->asXML('Employee.xml');
+
+echo "Employee.xml file has been created successfully.";
+?>
+
+-----------XML-------------------
+
+<?xml version="1.0"?>
+<Empdetails>
+    <Employee EMPno="101" Empname="Omkar">
+        <Salary>25000</Salary>
+        <Designation>Web Developer</Designation>
+    </Employee>
+</Empdetails>
+
+
+Q2)
+
+
+<?php
+// Define two arrays
+$array1 = array(10, 20, 30, 40);
+$array2 = array(30, 40, 50, 60);
+
+// Display arrays
+echo "<h2>Menu Driven Program on Arrays</h2>";
+echo "<b>Array 1:</b> ";
+print_r($array1);
+echo "<br><b>Array 2:</b> ";
+print_r($array2);
+
+echo "<br><br><b>Menu</b><br>";
+echo "1. Merge Arrays <br>";
+echo "2. Intersection of Arrays <br>";
+echo "3. Union of Arrays <br>";
+echo "4. Set Difference (Array1 - Array2) <br><br>";
+
+// Change choice here (1,2,3,4)
+$choice = 1;
+
+switch($choice)
+{
+    case 1:
+        echo "<b>Merged Array:</b><br>";
+        $result = array_merge($array1, $array2);
+        print_r($result);
+        break;
+
+    case 2:
+        echo "<b>Intersection of Arrays:</b><br>";
+        $result = array_intersect($array1, $array2);
+        print_r($result);
+        break;
+
+    case 3:
+        echo "<b>Union of Arrays:</b><br>";
+        $result = array_unique(array_merge($array1, $array2));
+        print_r($result);
+        break;
+
+    case 4:
+        echo "<b>Set Difference (Array1 - Array2):</b><br>";
+        $result = array_diff($array1, $array2);
+        print_r($result);
+        break;
+
+    default:
+        echo "Invalid Choice!";
+}
+?>

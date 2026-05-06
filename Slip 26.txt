@@ -1,0 +1,63 @@
+Q1))
+
+
+// JavaScript program to check whether student is eligible to drive a bike
+
+let age = parseInt(prompt("Enter student's age:"));
+
+if (age >= 18) {
+    document.write("Student is eligible for driving a bike.");
+} else {
+    document.write("Student is not eligible for driving a bike.");
+}
+
+
+
+Q2))
+
+<?php
+// Define Interface
+interface Shape
+{
+    const PI = 3.14;
+
+    public function area();
+    public function volume();
+}
+
+// Implement Interface
+class Cylinder implements Shape
+{
+    private $radius;
+    private $height;
+
+    public function __construct($r, $h)
+    {
+        $this->radius = $r;
+        $this->height = $h;
+    }
+
+    // Surface Area of Cylinder
+    public function area()
+    {
+        return 2 * self::PI * $this->radius * ($this->radius + $this->height);
+    }
+
+    // Volume of Cylinder
+    public function volume()
+    {
+        return self::PI * $this->radius * $this->radius * $this->height;
+    }
+}
+
+// Create Object
+$c1 = new Cylinder(7, 10);
+
+// Display Output
+echo "<h2>Cylinder Calculation</h2>";
+echo "Radius = 7 <br>";
+echo "Height = 10 <br><br>";
+
+echo "Surface Area of Cylinder = " . $c1->area() . "<br>";
+echo "Volume of Cylinder = " . $c1->volume();
+?>

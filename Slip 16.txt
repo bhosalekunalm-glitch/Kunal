@@ -1,0 +1,106 @@
+Q1))
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Swap Two Values</title>
+</head>
+<body>
+
+<script>
+// Declare two variables
+let A = 100;
+let B = 200;
+
+document.write("<b>Before Swapping:</b><br>");
+document.write("A = " + A + "<br>");
+document.write("B = " + B + "<br><br>");
+
+// Swapping logic
+let temp = A;
+A = B;
+B = temp;
+
+document.write("<b>After Swapping:</b><br>");
+document.write("A = " + A + "<br>");
+document.write("B = " + B);
+</script>
+
+</body>
+</html>
+
+
+Q2))
+
+
+<?php
+// Load BOOK.xml file using DOMDocument
+$dom = new DOMDocument();
+$dom->load("BOOK.xml");
+
+// Get all BookInfo records
+$books = $dom->getElementsByTagName("BookInfo");
+
+echo "<h2>Book Information</h2>";
+
+foreach ($books as $book)
+{
+    $bookNo   = $book->getElementsByTagName("BookNo")->item(0)->nodeValue;
+    $bookName = $book->getElementsByTagName("BookName")->item(0)->nodeValue;
+    $author   = $book->getElementsByTagName("AuthorName")->item(0)->nodeValue;
+    $price    = $book->getElementsByTagName("Price")->item(0)->nodeValue;
+    $year     = $book->getElementsByTagName("Year")->item(0)->nodeValue;
+
+    echo "<b>Book No:</b> " . $bookNo . "<br>";
+    echo "<b>Book Name:</b> " . $bookName . "<br>";
+    echo "<b>Author Name:</b> " . $author . "<br>";
+    echo "<b>Price:</b> " . $price . "<br>";
+    echo "<b>Year:</b> " . $year . "<br><hr>";
+}
+?>
+
+
+------------------XML-----------------------
+
+<?xml version="1.0" encoding="UTF-8"?>
+<Books>
+    <BookInfo>
+        <BookNo>101</BookNo>
+        <BookName>PHP Basics</BookName>
+        <AuthorName>R. Sharma</AuthorName>
+        <Price>350</Price>
+        <Year>2020</Year>
+    </BookInfo>
+
+    <BookInfo>
+        <BookNo>102</BookNo>
+        <BookName>Java Programming</BookName>
+        <AuthorName>A. Mehta</AuthorName>
+        <Price>450</Price>
+        <Year>2019</Year>
+    </BookInfo>
+
+    <BookInfo>
+        <BookNo>103</BookNo>
+        <BookName>Web Development</BookName>
+        <AuthorName>S. Patil</AuthorName>
+        <Price>500</Price>
+        <Year>2021</Year>
+    </BookInfo>
+
+    <BookInfo>
+        <BookNo>104</BookNo>
+        <BookName>Database Systems</BookName>
+        <AuthorName>P. Joshi</AuthorName>
+        <Price>400</Price>
+        <Year>2018</Year>
+    </BookInfo>
+
+    <BookInfo>
+        <BookNo>105</BookNo>
+        <BookName>XML Fundamentals</BookName>
+        <AuthorName>K. Desai</AuthorName>
+        <Price>300</Price>
+        <Year>2022</Year>
+    </BookInfo>
+</Books>

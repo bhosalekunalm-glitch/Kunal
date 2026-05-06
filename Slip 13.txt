@@ -1,0 +1,88 @@
+Q1))
+
+<?php
+// Start the session
+session_start();
+
+// Check if the session variable is already set
+if (isset($_SESSION['visit_count'])) {
+    $_SESSION['visit_count']++;   // Increase count by 1
+} else {
+    $_SESSION['visit_count'] = 1; // First visit
+}
+?>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Page Visit Counter</title>
+</head>
+<body>
+
+<h2>Web Page Access Counter Using Session</h2>
+
+<?php
+echo "<p>You have visited this page <b>" . $_SESSION['visit_count'] . "</b> times in this session.</p>";
+?>
+
+</body>
+</html>
+
+
+Q2)
+
+
+<?php
+// Define two associative arrays
+$array1 = array("a" => 10, "b" => 20, "c" => 30, "d" => 40);
+$array2 = array("c" => 30, "d" => 50, "e" => 60, "f" => 70);
+
+// Display menu
+echo "<h2>Menu Driven Program on Associative Arrays</h2>";
+echo "Array 1: <pre>";
+print_r($array1);
+echo "</pre>";
+
+echo "Array 2: <pre>";
+print_r($array2);
+echo "</pre>";
+
+echo "<h3>Menu</h3>";
+echo "1. Merge Arrays <br>";
+echo "2. Intersection of Arrays <br>";
+echo "3. Union of Arrays <br>";
+echo "4. Set Difference (Array1 - Array2) <br><br>";
+
+// Take user choice
+$choice = 1;   // Change value here (1,2,3,4) to test different operations
+
+switch($choice)
+{
+    case 1:
+        echo "<h3>Merged Array</h3>";
+        $result = array_merge($array1, $array2);
+        print_r($result);
+        break;
+
+    case 2:
+        echo "<h3>Intersection of Arrays</h3>";
+        $result = array_intersect_assoc($array1, $array2);
+        print_r($result);
+        break;
+
+    case 3:
+        echo "<h3>Union of Arrays</h3>";
+        $result = $array1 + $array2;   // Union operator
+        print_r($result);
+        break;
+
+    case 4:
+        echo "<h3>Set Difference (Array1 - Array2)</h3>";
+        $result = array_diff_assoc($array1, $array2);
+        print_r($result);
+        break;
+
+    default:
+        echo "Invalid Choice!";
+}
+?>

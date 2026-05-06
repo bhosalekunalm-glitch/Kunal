@@ -1,0 +1,117 @@
+Q1))
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Department Activities</title>
+</head>
+
+<frameset rows="50%,50%">
+    <frameset cols="50%,50%">
+        <frame src="activity1.html">
+        <frame src="activity2.html">
+    </frameset>
+
+    <frameset cols="50%,50%">
+        <frame src="activity3.html">
+        <frame src="activity4.html">
+    </frameset>
+</frameset>
+
+</html>
+
+<!-- activity1.html -->
+<html>
+<body>
+    <h2>Seminars</h2>
+    <ul>
+        <li>Web Development Seminar</li>
+        <li>AI Workshop</li>
+        <li>Cloud Computing Session</li>
+    </ul>
+</body>
+</html>
+
+
+<!-- activity2.html -->
+<html>
+<body>
+    <h2>Sports</h2>
+    <ul>
+        <li>Cricket Tournament</li>
+        <li>Chess Competition</li>
+        <li>Annual Sports Day</li>
+    </ul>
+</body>
+</html>
+
+
+<!-- activity4.html -->
+<html>
+<body>
+    <h2>Technical Events</h2>
+    <ul>
+        <li>Hackathon</li>
+        <li>Project Exhibition</li>
+        <li>Coding Contest</li>
+    </ul>
+</body>
+</html>
+
+
+
+Q2))
+
+<?php
+if (isset($_POST['submit'])) {
+    $codes = explode(",", $_POST['code']);
+    $names = explode(",", $_POST['name']);
+    $units = explode(",", $_POST['unit']);
+    $rates = explode(",", $_POST['rate']);
+
+    echo "<h2>Bill Details</h2>";
+    echo "<table border='1' cellpadding='8'>";
+    echo "<tr>
+            <th>Item Code</th>
+            <th>Item Name</th>
+            <th>Unit Sold</th>
+            <th>Rate</th>
+            <th>Total</th>
+          </tr>";
+
+    for ($i = 0; $i < 5; $i++) {
+        $total = $units[$i] * $rates[$i];
+        echo "<tr>";
+        echo "<td>" . $codes[$i] . "</td>";
+        echo "<td>" . $names[$i] . "</td>";
+        echo "<td>" . $units[$i] . "</td>";
+        echo "<td>" . $rates[$i] . "</td>";
+        echo "<td>" . $total . "</td>";
+        echo "</tr>";
+    }
+
+    echo "</table>";
+}
+?>
+
+<html>
+<head>
+    <title>Item Bill</title>
+</head>
+<body>
+
+<h2>Enter 5 Item Details (comma separated)</h2>
+
+<form method="post">
+    Item Codes: <input type="text" name="code"><br><br>
+    Item Names: <input type="text" name="name"><br><br>
+    Units Sold: <input type="text" name="unit"><br><br>
+    Rates: <input type="text" name="rate"><br><br>
+
+    <input type="submit" name="submit" value="Generate Bill">
+</form>
+
+</body>
+</html>
+

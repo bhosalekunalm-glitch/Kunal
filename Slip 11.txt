@@ -1,0 +1,114 @@
+Q1))
+
+
+<?php
+function isPalindrome($str)
+{
+    $str = strtolower($str);
+    if ($str == strrev($str))
+        return "Palindrome";
+    else
+        return "Not Palindrome";
+}
+
+if (isset($_POST['submit'])) {
+    $str = $_POST['str'];
+    $result1 = isPalindrome($str);
+    $result2 = ucfirst($str);
+}
+?>
+
+<html>
+<head>
+    <title>String Operations</title>
+</head>
+<body>
+
+<h2>Enter a String</h2>
+
+<form method="post">
+    Enter String: <input type="text" name="str">
+    <input type="submit" name="submit" value="Check">
+</form>
+
+<?php
+if (isset($_POST['submit'])) {
+    echo "<br>Palindrome Check: " . $result1;
+    echo "<br>First Character Uppercase: " . $result2;
+}
+?>
+
+</body>
+</html>
+
+Q2))
+
+<!-- page1.php -->
+<?php
+if (isset($_POST['next'])) {
+    setcookie("fontstyle", $_POST['fontstyle'], time()+3600);
+    setcookie("fontsize", $_POST['fontsize'], time()+3600);
+    setcookie("fontcolor", $_POST['fontcolor'], time()+3600);
+    setcookie("bgcolor", $_POST['bgcolor'], time()+3600);
+    header("Location: page2.php");
+}
+?>
+
+<html>
+<head>
+    <title>Set Preferences</title>
+</head>
+<body>
+    <h2>Select Page Preferences</h2>
+    <form method="post">
+        Font Style: <input type="text" name="fontstyle"><br><br>
+        Font Size: <input type="text" name="fontsize"><br><br>
+        Font Color: <input type="text" name="fontcolor"><br><br>
+        Background Color: <input type="text" name="bgcolor"><br><br>
+        <input type="submit" name="next" value="Next">
+    </form>
+</body>
+</html>
+
+
+<!-- page2.php -->
+<html>
+<head>
+    <title>Display Preferences</title>
+</head>
+<body>
+    <h2>Selected Preferences</h2>
+
+    <?php
+    echo "Font Style: " . $_COOKIE['fontstyle'] . "<br><br>";
+    echo "Font Size: " . $_COOKIE['fontsize'] . "<br><br>";
+    echo "Font Color: " . $_COOKIE['fontcolor'] . "<br><br>";
+    echo "Background Color: " . $_COOKIE['bgcolor'] . "<br><br>";
+    ?>
+
+    <a href="page3.php">Apply Settings</a>
+</body>
+</html>
+
+
+
+<!-- page3.php -->
+<html>
+<head>
+    <title>Apply Preferences</title>
+</head>
+<body style="
+    font-family: <?php echo $_COOKIE['fontstyle']; ?>;
+    font-size: <?php echo $_COOKIE['fontsize']; ?>px;
+    color: <?php echo $_COOKIE['fontcolor']; ?>;
+    background-color: <?php echo $_COOKIE['bgcolor']; ?>;
+">
+
+    <h2>Web Page with New Settings</h2>
+    <p>This page is displayed using your selected preferences.</p>
+
+</body>
+</html>
+
+
+

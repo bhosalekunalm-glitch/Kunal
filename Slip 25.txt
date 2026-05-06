@@ -1,0 +1,141 @@
+Q1))
+
+<?php
+// Check if cookie exists
+if(isset($_COOKIE['visit_count'])) {
+    $count = $_COOKIE['visit_count'] + 1;
+} else {
+    $count = 1;
+}
+
+// Set cookie for 1 day
+setcookie("visit_count", $count, time() + 86400);
+
+echo "<h2>Page Visit Counter</h2>";
+echo "You have visited this page " . $count . " times.";
+?>
+
+
+Q2))
+
+CREATE DATABASE hospital_db;
+USE hospital_db;
+
+-- Hospital table
+CREATE TABLE Hospital (
+    hosp_no INT PRIMARY KEY,
+    hname VARCHAR(50) NOT NULL,
+    hcity VARCHAR(50) NOT NULL
+);
+
+
+
+
+
+-- Doctor table
+CREATE TABLE Doctor (
+    doc_no INT PRIMARY KEY,
+    dname VARCHAR(50) NOT NULL,
+    address VARCHAR(100),
+    city VARCHAR(50),
+    area VARCHAR(50),
+    hosp_no INT,
+    FOREIGN KEY (hosp_no) REFERENCES Hospital(hosp_no)
+);
+
+
+INSERT INTO Hospital VALUES
+(1, 'Ruby Hall', 'Pune'),
+(2, 'Sahyadri', 'Pune'),
+(3, 'Apollo', 'Mumbai');
+
+INSERT INTO Doctor VALUES
+(101, 'Dr. Amit', 'MG Road', 'Pune', 'Camp', 1),
+(102, 'Dr. Neha', 'FC Road', 'Pune', 'Shivajinagar', 2),
+(103, 'Dr. Raj', 'JM Road', 'Pune', 'Deccan', 1),
+(104, 'Dr. Priya', 'Baner Road', 'Pune', 'Baner', 2),
+(105, 'Dr. Kunal', 'Andheri', 'Mumbai', 'West', 3);
+
+
+
+<?php
+$conn = mysqli_connect("localhost", "root", "", "hospital_db");
+
+if (!$conn) {
+    die("Connection failed: " . mysqli_connect_error());
+}
+?>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Doctors Visiting Hospital</title>
+    <style>
+        table {
+            border-collapse: collapse;
+            width: 70%;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid black;
+            padding: 8px;
+            text-align: center;
+        }
+        th {
+            background-color: lightgray;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Search Doctor by Hospital Name</h2>
+
+<form method="post">
+    Enter Hospital Name:
+    <input type="text" name="hname" required>
+    <input type="submit" name="submit" value="Search">
+</form>
+
+<?php
+if (isset($_POST['submit'])) {
+    $hname = $_POST['hname'];
+
+    $sql = "SELECT d.doc_no, d.dname, d.address, d.city, d.area, h.hname
+            FROM Doctor d
+            INNER JOIN Hospital h ON d.hosp_no = h.hosp_no
+            WHERE h.hname = '$hname'";
+
+    $result = mysqli_query($conn, $sql);
+
+    if (mysqli_num_rows($result) > 0) {
+        echo "<h3>Doctors Visiting " . $hname . "</h3>";
+        echo "<table>";
+        echo "<tr>
+                <th>Doctor No</th>
+                <th>Doctor Name</th>
+                <th>Address</th>
+                <th>City</th>
+                <th>Area</th>
+                <th>Hospital</th>
+              </tr>";
+
+        while ($row = mysqli_fetch_assoc($result)) {
+            echo "<tr>
+                    <td>".$row['doc_no']."</td>
+                    <td>".$row['dname']."</td>
+                    <td>".$row['address']."</td>
+                    <td>".$row['city']."</td>
+                    <td>".$row['area']."</td>
+                    <td>".$row['hname']."</td>
+                  </tr>";
+        }
+        echo "</table>";
+    } else {
+        echo "<p>No doctors found for this hospital.</p>";
+    }
+}
+mysqli_close($conn);
+?>
+
+</body>
+</html>

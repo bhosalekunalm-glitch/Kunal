@@ -1,0 +1,61 @@
+Q1))
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Subscript and Superscript Example</title>
+</head>
+<body>
+
+<p>H<sub>2</sub>O</p>
+
+<p>A<sup>2</sup> + B<sup>2</sup> = C</p>
+
+</body>
+</html>
+
+
+Q2))
+
+
+<?php
+// Define Interface
+interface Shape {
+    const PI = 3.14;
+
+    public function area();
+    public function volume();
+}
+
+// Implement Interface in Cylinder class
+class Cylinder implements Shape {
+    private $radius;
+    private $height;
+
+    public function __construct($r, $h) {
+        $this->radius = $r;
+        $this->height = $h;
+    }
+
+    // Surface Area of Cylinder
+    public function area() {
+        return 2 * self::PI * $this->radius * ($this->radius + $this->height);
+    }
+
+    // Volume of Cylinder
+    public function volume() {
+        return self::PI * $this->radius * $this->radius * $this->height;
+    }
+}
+
+// Create Object
+$c = new Cylinder(5, 10);
+
+// Display Result
+echo "<h2>Cylinder Details</h2>";
+echo "Radius = 5 <br>";
+echo "Height = 10 <br><br>";
+
+echo "Surface Area of Cylinder = " . $c->area() . "<br>";
+echo "Volume of Cylinder = " . $c->volume();
+?>

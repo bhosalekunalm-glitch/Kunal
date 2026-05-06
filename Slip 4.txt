@@ -1,0 +1,85 @@
+Q1)
+
+<?php
+$rows = 4;
+$num = 1;
+
+for ($i = 1; $i <= $rows; $i++) {
+    for ($j = 1; $j <= $i; $j++) {
+        echo $num . " ";
+        $num++;
+    }
+    echo "<br>";
+}
+?>
+
+
+
+Q2)
+-------------XML---------------
+
+<!-- BOOK.xml -->
+<?xml version="1.0" encoding="UTF-8"?>
+<BookInfo>
+    <Book>
+        <BookNo>101</BookNo>
+        <BookName>C Programming</BookName>
+        <AuthorName>Dennis Ritchie</AuthorName>
+        <Price>450</Price>
+        <Year>2018</Year>
+    </Book>
+
+    <Book>
+        <BookNo>102</BookNo>
+        <BookName>Java Programming</BookName>
+        <AuthorName>James Gosling</AuthorName>
+        <Price>550</Price>
+        <Year>2020</Year>
+    </Book>
+
+    <Book>
+        <BookNo>103</BookNo>
+        <BookName>Python Basics</BookName>
+        <AuthorName>Guido Rossum</AuthorName>
+        <Price>600</Price>
+        <Year>2021</Year>
+    </Book>
+
+    <Book>
+        <BookNo>104</BookNo>
+        <BookName>Web Technology</BookName>
+        <AuthorName>Robert Smith</AuthorName>
+        <Price>500</Price>
+        <Year>2019</Year>
+    </Book>
+
+    <Book>
+        <BookNo>105</BookNo>
+        <BookName>Database System</BookName>
+        <AuthorName>Elmasri</AuthorName>
+        <Price>700</Price>
+        <Year>2022</Year>
+    </Book>
+</BookInfo>
+
+--------------------PHP------------
+
+<?php
+// readbook.php
+
+$doc = new DOMDocument();
+$doc->load("BOOK.xml");
+
+$books = $doc->getElementsByTagName("Book");
+
+echo "<h2>Book Information</h2>";
+
+foreach ($books as $book) {
+    echo "<b>Book No:</b> " . $book->getElementsByTagName("BookNo")->item(0)->nodeValue . "<br>";
+    echo "<b>Book Name:</b> " . $book->getElementsByTagName("BookName")->item(0)->nodeValue . "<br>";
+    echo "<b>Author Name:</b> " . $book->getElementsByTagName("AuthorName")->item(0)->nodeValue . "<br>";
+    echo "<b>Price:</b> " . $book->getElementsByTagName("Price")->item(0)->nodeValue . "<br>";
+    echo "<b>Year:</b> " . $book->getElementsByTagName("Year")->item(0)->nodeValue . "<br>";
+    echo "<hr>";
+}
+?>

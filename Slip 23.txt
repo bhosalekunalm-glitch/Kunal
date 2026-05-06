@@ -1,0 +1,150 @@
+Q1))
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Tea and Coffee List</title>
+</head>
+<body>
+
+<ul>
+    <li>Tea
+        <ol type="o">
+            <li>Hot tea</li>
+            <li>Black tea</li>
+        </ol>
+    </li>
+
+    <li>Coffee
+        <ol type="o">
+            <li>Cold Coffee</li>
+            <li>Hot Coffee</li>
+        </ol>
+    </li>
+</ul>
+
+</body>
+</html>
+
+
+
+Q2))
+
+
+<?php
+// Parent Class
+class Shape {
+    public function area() {
+        return 0;
+    }
+}
+
+// Subclass Triangle
+class Triangle extends Shape {
+    private $base, $height;
+
+    public function __construct($b, $h) {
+        $this->base = $b;
+        $this->height = $h;
+    }
+
+    public function area() {
+        return 0.5 * $this->base * $this->height;
+    }
+}
+
+// Subclass Square
+class Square extends Shape {
+    private $side;
+
+    public function __construct($s) {
+        $this->side = $s;
+    }
+
+    public function area() {
+        return $this->side * $this->side;
+    }
+}
+
+// Subclass Rectangle
+class Rectangle extends Shape {
+    private $length, $width;
+
+    public function __construct($l, $w) {
+        $this->length = $l;
+        $this->width = $w;
+    }
+
+    public function area() {
+        return $this->length * $this->width;
+    }
+}
+
+// Subclass Circle
+class Circle extends Shape {
+    private $radius;
+
+    public function __construct($r) {
+        $this->radius = $r;
+    }
+
+    public function area() {
+        return 3.14 * $this->radius * $this->radius;
+    }
+}
+?>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Area of Shapes</title>
+</head>
+<body>
+
+<h2>Select Shape</h2>
+
+<form method="post">
+    <input type="radio" name="shape" value="triangle" required> Triangle <br>
+    <input type="radio" name="shape" value="square"> Square <br>
+    <input type="radio" name="shape" value="rectangle"> Rectangle <br>
+    <input type="radio" name="shape" value="circle"> Circle <br><br>
+
+    Enter Value 1: <input type="text" name="val1"><br><br>
+    Enter Value 2: <input type="text" name="val2"><br><br>
+
+    <input type="submit" name="submit" value="Calculate Area">
+</form>
+
+<?php
+if (isset($_POST['submit'])) {
+    $shape = $_POST['shape'];
+    $val1 = $_POST['val1'];
+    $val2 = $_POST['val2'];
+
+    switch ($shape) {
+        case "triangle":
+            $obj = new Triangle($val1, $val2);
+            echo "<h3>Area of Triangle = " . $obj->area() . "</h3>";
+            break;
+
+        case "square":
+            $obj = new Square($val1);
+            echo "<h3>Area of Square = " . $obj->area() . "</h3>";
+            break;
+
+        case "rectangle":
+            $obj = new Rectangle($val1, $val2);
+            echo "<h3>Area of Rectangle = " . $obj->area() . "</h3>";
+            break;
+
+        case "circle":
+            $obj = new Circle($val1);
+            echo "<h3>Area of Circle = " . $obj->area() . "</h3>";
+            break;
+    }
+}
+?>
+
+</body>
+</html>
