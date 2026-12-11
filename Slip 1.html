@@ -1,197 +1,985 @@
-Q1)
+Slip 1
+Q1-A Room / Guest (1-1)
+CREATE TABLE room(room_no INT PRIMARY KEY, room_name VARCHAR(30), room_type
+VARCHAR(10) CHECK (room_type IN ('AC','NonAC')), charges NUMERIC(8,2));
+CREATE TABLE guest(guest_code INT PRIMARY KEY, gname VARCHAR(30), city
+VARCHAR(30), no_of_persons INT, room_no INT UNIQUE REFERENCES room(room_no));
+INSERT INTO room VALUES (101,'Deluxe','AC',3000),
+(102,'Standard','NonAC',1500),(103,'Suite','AC',5000),
+(104,'Economy','NonAC',1000);
+INSERT INTO guest VALUES (1,'Sachin','Pune',2,101),(2,'Amit','Mumbai',3,102),
+(3,'Sneha','Nashik',1,103),(4,'Rahul','Pune',4,104);
+-- i
+SELECT * FROM guest WHERE gname LIKE 'S%';
+-- ii
+UPDATE room SET charges = charges * 1.15 WHERE room_type = 'AC';
+-- iii
+SELECT MIN(charges) FROM room;
+-- iv
+SELECT gname FROM guest ORDER BY city;
+1 / 31Q1-B Procedure: sum and product
+CREATE OR REPLACE PROCEDURE sum_prod(a INT, b INT)
+LANGUAGE plpgsql AS $$
+BEGIN
+RAISE NOTICE 'Sum = %, Product = %', a + b, a * b;
+END; $$;
+CALL sum_prod(5, 4);
+Q2 FCFS, average waiting time → Program A
+Slip 2
+Q1-A College / Principal (1-1, experience > 10)
+CREATE TABLE college(cno INT PRIMARY KEY, cname VARCHAR(40), street_name
+VARCHAR(40), ccity VARCHAR(30));
+CREATE TABLE principal(pno INT PRIMARY KEY, pname VARCHAR(30), experience INT
+CHECK (experience > 10), salary NUMERIC(10,2), cno INT UNIQUE REFERENCES
+college(cno));
+INSERT INTO college VALUES (1,'Brand College','MG Road','Pune'),(2,'Anand
+College','MG Road','Pune'),(3,'Sand Arts College','FC Road','Nashik');
+INSERT INTO principal VALUES (1,'Dr. Kulkarni',15,90000,1),(2,'Dr.
+Joshi',12,85000,2),(3,'Dr. Patil',22,95000,3);
+-- i
+SELECT * FROM college WHERE cname ILIKE '%and%';
+-- ii
+SELECT AVG(salary) FROM principal;
+-- iii
+SELECT pname FROM principal WHERE experience BETWEEN 10 AND 20;
+-- iv
+UPDATE college SET street_name = 'Nehru Road' WHERE cname = 'Anand College'
+AND street_name = 'MG Road';
+Q1-B Procedure to insert into College
+CREATE OR REPLACE PROCEDURE add_college(p_cno INT, p_cname VARCHAR, p_street
+VARCHAR, p_city VARCHAR)
+LANGUAGE plpgsql AS $$
+BEGIN
+INSERT INTO college VALUES (p_cno, p_cname, p_street, p_city);
+RAISE NOTICE 'College inserted';
+END; $$;
+CALL add_college(4, 'Modern College', 'Shivajinagar', 'Pune');
+2 / 31Q2 FCFS, average turnaround time → Program A
+Slip 3
+Q1-A Employee / Department (many-to-one, location NOT NULL)
+CREATE TABLE department(dno INT PRIMARY KEY, dname VARCHAR(30), location
+VARCHAR(30) NOT NULL);
+CREATE TABLE employee(eno INT PRIMARY KEY, ename VARCHAR(30), designation
+VARCHAR(30), salary NUMERIC(10,2), dno INT REFERENCES department(dno));
+INSERT INTO department VALUES (1,'Computer','Pune'),(2,'Accounts','Mumbai'),
+(3,'HR','Nashik');
+INSERT INTO employee VALUES (1,'Rahul','Manager',90000,1),
+(2,'Sneha','Clerk',30000,2),(3,'Tushar','Developer',85000,1),
+(4,'Mayur','Analyst',60000,3);
+-- i
+UPDATE employee SET salary = salary * 1.05;
+-- ii
+SELECT AVG(salary) FROM employee;
+-- iii
+SELECT * FROM department WHERE location = 'Pune';
+-- iv
+SELECT * FROM employee WHERE ename LIKE '%r';
+Q1-B Function with cursor: employees with salary > 80000
+CREATE OR REPLACE FUNCTION emp_high_sal() RETURNS void AS $$
+DECLARE
+c CURSOR FOR SELECT * FROM employee WHERE salary > 80000;
+r employee%ROWTYPE;
+BEGIN
+OPEN c;
+LOOP
+FETCH c INTO r;
+EXIT WHEN NOT FOUND;
+RAISE NOTICE '% % % %', r.eno, r.ename, r.designation, r.salary;
+END LOOP;
+CLOSE c;
+END; $$ LANGUAGE plpgsql;
+SELECT emp_high_sal();
+Q2 Pre-emptive SJF, average waiting time → Program C
+3 / 31Slip 4
+Q1-A Person / Area (many-to-one)
+CREATE TABLE area(area_code INT PRIMARY KEY, aname VARCHAR(30), area_type
+VARCHAR(10) CHECK (area_type IN ('urban','rural')), pincode INT);
+CREATE TABLE person(pnumber INT PRIMARY KEY, pname VARCHAR(30), birthdate
+DATE, income NUMERIC(10,2), area_code INT REFERENCES area(area_code));
+INSERT INTO area VALUES (1,'kalyaninagar','urban',411006),
+(2,'Wagholi','rural',412207),(3,'Kothrud','urban',411038);
+INSERT INTO person VALUES (1,'Ravi','1995-05-10',40000,1),(2,'Rohan','1990-
+08-21',55000,2),(3,'Sneha','1998-01-15',30000,3);
+-- i
+SELECT * FROM person WHERE pname LIKE 'R%';
+-- ii
+SELECT * FROM person ORDER BY income;
+-- iii
+SELECT COUNT(*) FROM area WHERE area_type = 'urban';
+-- iv
+UPDATE area SET pincode = 411036 WHERE aname = 'kalyaninagar';
+Q1-B Procedure addrecords
+CREATE OR REPLACE PROCEDURE addrecords(p_no INT, p_name VARCHAR, p_bdate
+DATE, p_income NUMERIC, p_area INT)
+LANGUAGE plpgsql AS $$
+BEGIN
+INSERT INTO person VALUES (p_no, p_name, p_bdate, p_income, p_area);
+END; $$;
+CALL addrecords(4, 'Amit', '1997-03-03', 45000, 2);
+Q2 Pre-emptive SJF, average turnaround time → Program C
+Slip 5
+Q1-A Doctor / Patient (many-to-many)
+4 / 31CREATE TABLE doctor(dno INT PRIMARY KEY, dname VARCHAR(30), addr VARCHAR(40),
+phone_no VARCHAR(15), specialization VARCHAR(30));
+CREATE TABLE patient(pno INT PRIMARY KEY, pat_name VARCHAR(30), city
+VARCHAR(30), disease VARCHAR(30));
+CREATE TABLE treats(dno INT REFERENCES doctor(dno) ON DELETE CASCADE, pno INT
+REFERENCES patient(pno) ON DELETE CASCADE, PRIMARY KEY(dno, pno));
+INSERT INTO doctor VALUES (1,'Mehta','Alandi','9811111111','Neurologist'),
+(2,'Sharma','Pune','9822222222','Cardiologist'),
+(3,'Mohite','Alandi','9833333333','Neurologist');
+INSERT INTO patient VALUES (1,'Anil','Nashik','Fever'),
+(2,'Sita','Pune','Cold'),(3,'Raj','Nashik','Fever');
+INSERT INTO treats VALUES (1,1),(2,2),(3,3),(1,3);
+-- i
+SELECT dname FROM doctor WHERE dname LIKE 'M%';
+-- ii
+SELECT COUNT(*) FROM doctor WHERE specialization = 'Neurologist';
+-- iii
+SELECT * FROM patient WHERE disease = 'Fever';
+-- iv
+SELECT specialization, phone_no FROM doctor WHERE addr = 'Alandi';
+Q1-B Function with cursor: patients from Nashik
+CREATE OR REPLACE FUNCTION nashik_patients() RETURNS void AS $$
+DECLARE
+c CURSOR FOR SELECT * FROM patient WHERE city = 'Nashik';
+r patient%ROWTYPE;
+BEGIN
+OPEN c;
+LOOP
+FETCH c INTO r;
+EXIT WHEN NOT FOUND;
+RAISE NOTICE '% % % %', r.pno, r.pat_name, r.city, r.disease;
+END LOOP;
+CLOSE c;
+END; $$ LANGUAGE plpgsql;
+SELECT nashik_patients();
+Q2 Non-pre-emptive SJF, average waiting time → Program B
+Slip 6
+Q1-A Student / Teacher (many-to-many, descriptive attribute subject)
+5 / 31CREATE TABLE student(rno INT PRIMARY KEY, name VARCHAR(30), city
+VARCHAR(30));
+CREATE TABLE teacher(tno INT PRIMARY KEY, tname VARCHAR(30), phone_no
+VARCHAR(15), salary NUMERIC(10,2));
+CREATE TABLE teaches(rno INT REFERENCES student(rno) ON DELETE CASCADE, tno
+INT REFERENCES teacher(tno) ON DELETE CASCADE, subject VARCHAR(30), PRIMARY
+KEY(rno, tno, subject));
+INSERT INTO student VALUES (1,'Shreya','Pune'),(2,'Shivam','Mumbai'),
+(3,'Amit','Pune');
+INSERT INTO teacher VALUES (1,'Prof. Satkar','9800000000',60000),(2,'Prof.
+Desai','9811111111',70000);
+INSERT INTO teaches VALUES (1,1,'DBMS'),(2,2,'OS'),(3,1,'DBMS');
+-- i
+SELECT * FROM student WHERE name LIKE 'Sh%';
+-- ii
+SELECT COUNT(*) FROM student WHERE city = 'Pune';
+-- iii
+SELECT MAX(salary) FROM teacher;
+-- iv
+UPDATE teacher SET phone_no = '9822131226' WHERE tname = 'Prof. Satkar';
+Q1-B Procedure updaterecords: 5% raise
+CREATE OR REPLACE PROCEDURE updaterecords()
+LANGUAGE plpgsql AS $$
+BEGIN
+UPDATE teacher SET salary = salary * 1.05;
+END; $$;
+CALL updaterecords();
+Q2 Non-pre-emptive SJF, average turnaround time → Program B
+Slip 7
+Q1-A Policy / Customer (many policies to one customer)
+6 / 31CREATE TABLE customer(cno INT PRIMARY KEY, cname VARCHAR(30), city
+VARCHAR(30), agent_name VARCHAR(30));
+CREATE TABLE policy(pno INT PRIMARY KEY, pname VARCHAR(30), premium_amt
+NUMERIC(10,2), policy_type VARCHAR(15) CHECK (policy_type IN ('Yearly','Halfyearly','Monthly')), cno INT REFERENCES customer(cno));
+INSERT INTO customer VALUES (1,'Ravi','Pune','Agent1'),
+(2,'Sneha','Mumbai','Agent2'),(3,'Amit','Pune','Agent1');
+INSERT INTO policy VALUES (1,'Life Plus',12000,'Yearly',1),(2,'Health
+Cover',3000,'Monthly',2),(3,'Child Plan',6000,'Half-yearly',3),(4,'Term
+Plan',1500,'Monthly',1);
+-- i (replace Pune with the city given)
+SELECT * FROM customer WHERE city = 'Pune';
+-- ii
+SELECT AVG(premium_amt) FROM policy;
+-- iii
+UPDATE policy SET premium_amt = premium_amt * 1.10 WHERE policy_type =
+'Monthly';
+-- iv
+SELECT policy_type, COUNT(*) FROM policy GROUP BY policy_type;
+Q1-B Function max_premium
+CREATE OR REPLACE FUNCTION max_premium() RETURNS NUMERIC AS $$
+DECLARE m NUMERIC;
+BEGIN
+SELECT MAX(premium_amt) INTO m FROM policy;
+RETURN m;
+END; $$ LANGUAGE plpgsql;
+SELECT max_premium();
+Q2 Round Robin, waiting time of each process + average → Program D
+Slip 8
+Q1-A Item / Supplier (many-to-many)
+7 / 31CREATE TABLE item(item_no INT PRIMARY KEY, name VARCHAR(30), quantity INT);
+CREATE TABLE supplier(s_no INT PRIMARY KEY, name VARCHAR(30), city
+VARCHAR(30));
+CREATE TABLE supplies(item_no INT REFERENCES item(item_no) ON DELETE CASCADE,
+s_no INT REFERENCES supplier(s_no) ON DELETE CASCADE, PRIMARY KEY(item_no,
+s_no));
+INSERT INTO item VALUES (1,'Mouse',100),(2,'Keyboard',50),(3,'Monitor',20);
+INSERT INTO supplier VALUES (1,'Mohan','Pune'),(2,'Rajesh','Mumbai'),
+(3,'Meena','Nashik');
+INSERT INTO supplies VALUES (1,1),(2,2),(3,3),(1,2);
+-- i
+UPDATE item SET quantity = 800 WHERE name = 'Mouse';
+-- ii
+SELECT * FROM supplier WHERE name LIKE 'M%';
+-- iii
+SELECT COUNT(*) FROM item;
+-- iv (replace Pune with the city given)
+SELECT name FROM supplier WHERE city <> 'Pune';
+Q1-B Function: minimum quantity
+CREATE OR REPLACE FUNCTION min_qty() RETURNS INT AS $$
+DECLARE m INT;
+BEGIN
+SELECT MIN(quantity) INTO m FROM item;
+RETURN m;
+END; $$ LANGUAGE plpgsql;
+SELECT min_qty();
+Q2 Banker's algorithm, need matrix → Program E1
+Slip 9
+Q1-A Student / Teacher (M-M, descriptive attribute subject)
+8 / 31CREATE TABLE student(sno INT PRIMARY KEY, s_name VARCHAR(30), s_class
+VARCHAR(2) CHECK (s_class IN ('FY','SY','TY')));
+CREATE TABLE teacher(tno INT PRIMARY KEY, t_name VARCHAR(30), yrs_experience
+INT);
+CREATE TABLE study(sno INT REFERENCES student(sno) ON DELETE CASCADE, tno INT
+REFERENCES teacher(tno) ON DELETE CASCADE, subject VARCHAR(30), PRIMARY
+KEY(sno, tno, subject));
+INSERT INTO student VALUES (101,'Amit','TY'),(102,'Sneha','SY'),
+(103,'Ravi','TY'),(104,'Priya','FY');
+INSERT INTO teacher VALUES (1,'Prof. Kale',10),(2,'Prof. Joshi',15);
+INSERT INTO study VALUES (101,1,'DBMS'),(102,2,'OS'),(103,1,'DBMS');
+-- i
+SELECT s_class, COUNT(*) FROM student GROUP BY s_class;
+-- ii
+SELECT * FROM student WHERE s_class = 'TY';
+-- iii (replace DBMS with the subject given)
+SELECT COUNT(DISTINCT sno) FROM study WHERE subject = 'DBMS';
+-- iv
+DELETE FROM student WHERE sno = 101;
+Q1-B Function: teacher name in, years of experience out
+CREATE OR REPLACE FUNCTION get_experience(p_name VARCHAR) RETURNS INT AS $$
+DECLARE e INT;
+BEGIN
+SELECT yrs_experience INTO e FROM teacher WHERE t_name = p_name;
+RETURN e;
+END; $$ LANGUAGE plpgsql;
+SELECT get_experience('Prof. Kale');
+Q2 Need matrix, m processes, n resources (user input) → Program E1
+Slip 10
+Q1-A Account / Customer (1-M, acct_type saving/current)
+9 / 31CREATE TABLE customer(cust_no INT PRIMARY KEY, cust_name VARCHAR(30),
+cust_city VARCHAR(30));
+CREATE TABLE account(acct_no INT PRIMARY KEY, acct_type VARCHAR(10) CHECK
+(acct_type IN ('saving','current')), balance NUMERIC(12,2), branch_name
+VARCHAR(30), cust_no INT REFERENCES customer(cust_no) ON DELETE CASCADE);
+INSERT INTO customer VALUES (1,'Ravi','Pune'),(2,'Rohit','Mumbai'),
+(3,'Sneha','Pune');
+INSERT INTO account VALUES (101,'saving',600000,'M.G.Road',1),
+(102,'current',200000,'M.G.Road',2),(103,'saving',300000,'FC Road',3);
+-- i
+SELECT * FROM account WHERE acct_type = 'saving' AND balance > 500000;
+-- ii
+SELECT COUNT(*) FROM customer WHERE cust_name ILIKE 'r%';
+-- iii
+SELECT SUM(balance) FROM account WHERE branch_name = 'M.G.Road';
+-- iv (use the name given)
+DELETE FROM customer WHERE cust_name = 'Sneha';
+Q1-B Function with cursor: customers from a city
+CREATE OR REPLACE FUNCTION cust_by_city(p_city VARCHAR) RETURNS void AS $$
+DECLARE
+c CURSOR FOR SELECT cust_name FROM customer WHERE cust_city = p_city;
+nm VARCHAR;
+BEGIN
+OPEN c;
+LOOP
+FETCH c INTO nm;
+EXIT WHEN NOT FOUND;
+RAISE NOTICE '%', nm;
+END LOOP;
+CLOSE c;
+END; $$ LANGUAGE plpgsql;
+SELECT cust_by_city('Pune');
+Q2 Accept Available, displayAllocation/Max, show Need matrix (fixed data in the
+question) → Program E2
+Slip 11
+Q1-A Bus / Route (many buses to one route, capacity NOT NULL)
+10 / 31CREATE TABLE route(route_no INT PRIMARY KEY, source VARCHAR(30), destination
+VARCHAR(30), no_of_stations INT);
+CREATE TABLE bus(bus_no INT PRIMARY KEY, capacity INT NOT NULL, depot_name
+VARCHAR(30), route_no INT REFERENCES route(route_no));
+INSERT INTO route VALUES (1,'Swargate','Katraj',12),(2,'Pune
+Station','Hadapsar',8),(3,'Swargate','Nigdi',15);
+INSERT INTO bus VALUES (101,40,'Katraj',1),(102,35,'Hadapsar',2),
+(103,50,'Katraj',3);
+-- i (use the depot given)
+SELECT * FROM bus WHERE depot_name = 'Katraj';
+-- ii (use the bus number given)
+DELETE FROM bus WHERE bus_no = 103;
+-- iii
+SELECT * FROM route WHERE no_of_stations > 10;
+-- iv (use the station given)
+SELECT * FROM route WHERE source = 'Swargate';
+Q1-B Function with cursor: accept route_no, show number of stations
+CREATE OR REPLACE FUNCTION route_stations(p_route INT) RETURNS void AS $$
+DECLARE
+c CURSOR FOR SELECT no_of_stations FROM route WHERE route_no = p_route;
+n INT;
+BEGIN
+OPEN c;
+FETCH c INTO n;
+IF FOUND THEN
+RAISE NOTICE 'Route % has % stations', p_route, n;
+ELSE
+RAISE NOTICE 'Route not found';
+END IF;
+CLOSE c;
+END; $$ LANGUAGE plpgsql;
+SELECT route_stations(1);
+Q2 Non-pre-emptive SJF, waiting time of each + average → Program B
+Slip 12
+Q1-A Game / Player (1-M)
+11 / 31CREATE TABLE game(gcode INT PRIMARY KEY, gname VARCHAR(30), noofplayers INT,
+coachname VARCHAR(30), captain_name VARCHAR(30));
+CREATE TABLE player(pno INT PRIMARY KEY, pname VARCHAR(30), gcode INT
+REFERENCES game(gcode) ON DELETE CASCADE);
+INSERT INTO game VALUES (1,'football',11,'Mr. Joshi','Rahul'),
+(2,'hockey',11,'Mr. Joshi','Amit'),(3,'kho kho',9,'Mr. Patil','Sneha'),
+(4,'volleyball',6,'Mr. Kale','Priya');
+INSERT INTO player VALUES (1,'Ravi',1),(2,'Sam',2),(3,'Tina',3),
+(4,'Omkar',2);
+-- i
+SELECT gname FROM game WHERE gname LIKE '%ball';
+-- ii
+SELECT AVG(noofplayers) FROM game;
+-- iii
+SELECT * FROM game WHERE gname = 'kho kho';
+-- iv (use the names given)
+UPDATE game SET coachname = 'Mr. Deshmukh' WHERE gname = 'hockey' AND
+coachname = 'Mr. Joshi';
+Q1-B Procedure deleterecords (delete game by coach name)
+CREATE OR REPLACE PROCEDURE deleterecords(p_coach VARCHAR)
+LANGUAGE plpgsql AS $$
+BEGIN
+DELETE FROM game WHERE coachname = p_coach;
+END; $$;
+CALL deleterecords('Mr. Kale');
+Q2 Non-pre-emptive SJF, turnaround time of each + average → Program B
+Slip 13
+Q1-A Item / Supplier (many-to-many)
+12 / 31CREATE TABLE item(item_no INT PRIMARY KEY, name VARCHAR(30), quantity INT,
+rate NUMERIC(8,2));
+CREATE TABLE supplier(s_no INT PRIMARY KEY, name VARCHAR(30), city
+VARCHAR(30), contact VARCHAR(15));
+CREATE TABLE supplies(item_no INT REFERENCES item(item_no) ON DELETE CASCADE,
+s_no INT REFERENCES supplier(s_no) ON DELETE CASCADE, PRIMARY KEY(item_no,
+s_no));
+INSERT INTO item VALUES (1,'Pen',100,10),(2,'Notebook',40,60),
+(3,'Bag',20,500);
+INSERT INTO supplier VALUES (1,'Prakash','Pune','9811111111'),
+(2,'Rohit','Mumbai','9822222222'),(3,'Pooja','Pune','9833333333');
+INSERT INTO supplies VALUES (1,1),(2,2),(3,3);
+-- i
+SELECT * FROM supplier WHERE name LIKE 'P%';
+-- ii (use the item_no given)
+DELETE FROM item WHERE item_no = 1;
+-- iii
+SELECT COUNT(*) FROM item WHERE rate > 50;
+-- iv (use the city given)
+SELECT name FROM supplier WHERE city = 'Pune';
+Q1-B Function: details of items with quantity > 30
+CREATE OR REPLACE FUNCTION items_qty_gt30() RETURNS TABLE(i_no INT, i_name
+VARCHAR, qty INT, i_rate NUMERIC) AS $$
+BEGIN
+RETURN QUERY SELECT item_no, name, quantity, rate FROM item WHERE quantity
+> 30;
+END; $$ LANGUAGE plpgsql;
+SELECT * FROM items_qty_gt30();
+Q2 FCFS with Gantt chart, waiting time of each + average → Program A
+Slip 14
+Q1-A Book / Customer (M-M, descriptive attribute quantity)
+13 / 31CREATE TABLE book(book_no INT PRIMARY KEY, title VARCHAR(40), author
+VARCHAR(30), price NUMERIC(8,2), year_published INT);
+CREATE TABLE customer(cid INT PRIMARY KEY, cname VARCHAR(30), addr
+VARCHAR(40));
+CREATE TABLE buys(book_no INT REFERENCES book(book_no) ON DELETE CASCADE, cid
+INT REFERENCES customer(cid) ON DELETE CASCADE, quantity INT, PRIMARY
+KEY(book_no, cid));
+INSERT INTO book VALUES (1,'Database Systems','Korth',650,2024),(2,'Operating
+Systems','Galvin',700,2023),(3,'SQL Guide','Korth',400,2024);
+INSERT INTO customer VALUES (1,'Amit','Pune'),(2,'Sneha','Mumbai'),
+(3,'Ravi','Pune');
+INSERT INTO buys VALUES (1,1,2),(2,2,1),(3,3,1);
+-- i
+SELECT * FROM customer WHERE addr = 'Pune';
+-- ii
+SELECT * FROM book ORDER BY author;
+-- iii
+SELECT AVG(price) FROM book;
+-- iv (use the Book_no given)
+DELETE FROM book WHERE book_no = 2;
+Q1-B Function with cursor: books published in 2024
+CREATE OR REPLACE FUNCTION books_2024() RETURNS void AS $$
+DECLARE
+c CURSOR FOR SELECT * FROM book WHERE year_published = 2024;
+r book%ROWTYPE;
+BEGIN
+OPEN c;
+LOOP
+FETCH c INTO r;
+EXIT WHEN NOT FOUND;
+RAISE NOTICE '% % % % %', r.book_no, r.title, r.author, r.price,
+r.year_published;
+END LOOP;
+CLOSE c;
+END; $$ LANGUAGE plpgsql;
+SELECT books_2024();
+Q2 FCFS with Gantt chart, turnaround time of each + average → Program A
+Slip 15
+Q1-A Client / Sales_order (1-M, order_amt > 0)
+14 / 31CREATE TABLE client(client_no INT PRIMARY KEY, name VARCHAR(30), address
+VARCHAR(40));
+CREATE TABLE sales_order(s_orderno INT PRIMARY KEY, s_order_date DATE,
+order_amt NUMERIC(10,2) CHECK (order_amt > 0), client_no INT REFERENCES
+client(client_no));
+INSERT INTO client VALUES (1,'Ravi','Nasik'),(2,'Sneha','Pune'),
+(3,'Amit','Nasik');
+INSERT INTO sales_order VALUES (1,'2023-05-10',5000,1),(2,'2024-02-
+15',12000,2),(3,'2024-08-20',7500,3);
+-- i (use the date given)
+SELECT * FROM sales_order WHERE s_order_date < '2024-01-01';
+-- ii
+SELECT MAX(order_amt) FROM sales_order;
+-- iii
+UPDATE client SET address = 'Ahilyanagar' WHERE address = 'Nasik';
+-- iv
+ALTER TABLE sales_order ADD COLUMN order_status VARCHAR(20);
+Q1-B Procedure addrecords: add a sales order
+CREATE OR REPLACE PROCEDURE addrecords(p_no INT, p_date DATE, p_amt NUMERIC,
+p_client INT)
+LANGUAGE plpgsql AS $$
+BEGIN
+INSERT INTO sales_order(s_orderno, s_order_date, order_amt, client_no)
+VALUES (p_no, p_date, p_amt, p_client);
+END; $$;
+CALL addrecords(4, '2024-09-01', 9000, 2);
+Q2 Pre-emptive SJF, waiting time of each + average → Program C
+Slip 16
+Q1-A Customer / Car (1-M)
+15 / 31CREATE TABLE customer(cust_code INT PRIMARY KEY, cust_name VARCHAR(30),
+cust_address VARCHAR(40));
+CREATE TABLE car(car_code INT PRIMARY KEY, c_name VARCHAR(30), c_price
+NUMERIC(10,2), color_type VARCHAR(10) CHECK (color_type IN
+('metallic','solid')), cust_code INT REFERENCES customer(cust_code));
+INSERT INTO customer VALUES (1,'Bhushan','ShivajiNagar'),
+(2,'Amit','Kothrud'),(3,'Bela','ShivajiNagar');
+INSERT INTO car VALUES (1,'Swift',450000,'metallic',1),
+(2,'Ferrari',9000000,'solid',2),(3,'Alto',300000,'metallic',3),
+(4,'Ferrari',12000000,'metallic',2);
+-- i
+SELECT cust_name FROM customer WHERE cust_name LIKE 'B%';
+-- ii
+SELECT COUNT(*) FROM car WHERE color_type = 'metallic';
+-- iii
+SELECT * FROM customer WHERE cust_address = 'ShivajiNagar';
+-- iv
+UPDATE car SET c_price = c_price * 1.15 WHERE c_name = 'Ferrari';
+Q1-B Function: metallic cars priced 100000 to 500000
+CREATE OR REPLACE FUNCTION metallic_cars() RETURNS TABLE(code INT, cname
+VARCHAR, price NUMERIC, ctype VARCHAR, cust INT) AS $$
+BEGIN
+RETURN QUERY SELECT car_code, c_name, c_price, color_type, cust_code FROM
+car
+WHERE color_type = 'metallic' AND c_price BETWEEN 100000 AND 500000;
+END; $$ LANGUAGE plpgsql;
+SELECT * FROM metallic_cars();
+Q2 Pre-emptive SJF, turnaround time of each + average → Program C
+Slip 17
+Q1-A Owner / Property (1-M, rate > 0)
+16 / 31CREATE TABLE owner(owner_name VARCHAR(30) PRIMARY KEY, city VARCHAR(30), phno
+VARCHAR(15));
+CREATE TABLE property(pno INT PRIMARY KEY, description VARCHAR(50), area
+VARCHAR(30), rate NUMERIC(10,2) CHECK (rate > 0), owner_name VARCHAR(30)
+REFERENCES owner(owner_name));
+INSERT INTO owner VALUES ('Dr. Vikas','Pune','9000000000'),
+('Sheela','Mumbai','9111111111'),('Rohit','Nashik','9222222222');
+INSERT INTO property VALUES (1,'2BHK Flat','Kothrud',5000000,'Dr. Vikas'),
+(2,'Plot','Wagholi',2500000,'Sheela'),(3,'Shop','Kothrud',3500000,'Rohit');
+-- i
+SELECT owner_name FROM owner WHERE owner_name LIKE '%a';
+-- ii
+SELECT AVG(rate) FROM property;
+-- iii
+UPDATE owner SET phno = '8856916175' WHERE owner_name = 'Dr. Vikas';
+-- iv
+SELECT * FROM property ORDER BY area;
+Q1-B Function min_price
+CREATE OR REPLACE FUNCTION min_price() RETURNS NUMERIC AS $$
+DECLARE m NUMERIC;
+BEGIN
+SELECT MIN(rate) INTO m FROM property;
+RETURN m;
+END; $$ LANGUAGE plpgsql;
+SELECT min_price();
+Q2 Round Robin, waiting time of each + average → Program D
+Slip 18
+Q1-A Employee / Project (many-to-one)
+17 / 31CREATE TABLE project(project_no INT PRIMARY KEY, project_name VARCHAR(30),
+status VARCHAR(20), start_date DATE);
+CREATE TABLE employee(emp_no INT PRIMARY KEY, emp_name VARCHAR(30), city
+VARCHAR(30), designation VARCHAR(30), salary NUMERIC(10,2), project_no INT
+REFERENCES project(project_no));
+INSERT INTO project VALUES (10,'Website','In progress','2024-01-10'),
+(20,'Mobile App','Complete','2023-06-01'),(30,'ERP','In progress','2024-03-
+15');
+INSERT INTO employee VALUES (1,'Amit','Pune','Developer',50000,10),
+(2,'Sneha','Mumbai','Tester',40000,10),(3,'Ravi','Pune','Manager',80000,20);
+-- i
+ALTER TABLE project ADD CONSTRAINT chk_status CHECK (status IN
+('Complete','In progress'));
+-- ii
+SELECT COUNT(*) FROM project WHERE status = 'In progress';
+-- iii
+UPDATE employee SET salary = salary * 1.05 WHERE project_no = 10;
+-- iv
+SELECT project_name FROM project WHERE status = 'Complete';
+Q1-B Function max_salary
+CREATE OR REPLACE FUNCTION max_salary() RETURNS NUMERIC AS $$
+DECLARE m NUMERIC;
+BEGIN
+SELECT MAX(salary) INTO m FROM employee;
+RETURN m;
+END; $$ LANGUAGE plpgsql;
+SELECT max_salary();
+Q2 Round Robin, turnaround time of each + average → Program D
+Slip 19
+Q1-A Project / Department (many-to-one; status C = completed, P = progressive, I =
+incomplete)
+18 / 31CREATE TABLE department(dno INT PRIMARY KEY, dname VARCHAR(30), hod
+VARCHAR(30), no_of_staff INT);
+CREATE TABLE project(pno INT PRIMARY KEY, pname VARCHAR(30), start_date DATE,
+budget NUMERIC(12,2), status CHAR(1) CHECK (status IN ('C','P','I')), dno INT
+REFERENCES department(dno));
+INSERT INTO department VALUES (1,'Computer','Dr. Kulkarni',20),
+(2,'Electronics','Dr. Rao',15);
+INSERT INTO project VALUES (1,'Library System','2019-06-12',50000,'P',1),
+(2,'Attendance App','2020-01-05',25000,'C',1),(3,'Sensor Lab','2021-03-
+10',40000,'I',2);
+-- i (12/6/2019 = 12 June 2019)
+SELECT pname FROM project WHERE start_date = '2019-06-12';
+-- ii
+SELECT SUM(budget) FROM project;
+-- iii
+SELECT hod FROM department WHERE dname = 'Computer';
+-- iv
+SELECT pname FROM project WHERE budget > 30000;
+Q1-B Function with cursor: projects that are in progress ('P')
+CREATE OR REPLACE FUNCTION inprogress_projects() RETURNS void AS $$
+DECLARE
+c CURSOR FOR SELECT pname FROM project WHERE status = 'P';
+nm VARCHAR;
+BEGIN
+OPEN c;
+LOOP
+FETCH c INTO nm;
+EXIT WHEN NOT FOUND;
+RAISE NOTICE '%', nm;
+END LOOP;
+CLOSE c;
+END; $$ LANGUAGE plpgsql;
+SELECT inprogress_projects();
+Q2 FCFS, Gantt chart only → Program A
+Slip 20
+Q1-A Bus / Driver (M-M, descriptive attribute Date_of_duty)
+19 / 31CREATE TABLE bus(bus_no INT PRIMARY KEY, capacity INT, depot_name
+VARCHAR(30));
+CREATE TABLE driver(driver_no INT PRIMARY KEY, driver_name VARCHAR(30),
+license_no VARCHAR(20), address VARCHAR(40), age INT);
+CREATE TABLE duty(bus_no INT REFERENCES bus(bus_no) ON DELETE CASCADE,
+driver_no INT REFERENCES driver(driver_no) ON DELETE CASCADE, date_of_duty
+DATE, PRIMARY KEY(bus_no, driver_no, date_of_duty));
+INSERT INTO bus VALUES (1,40,'Katraj'),(2,18,'Hadapsar'),(3,50,'Katraj');
+INSERT INTO driver VALUES (1,'Suresh','MH12001','Pune',45),
+(2,'Santosh','MH12002','Pune',35),(3,'Ravi','MH12003','Mumbai',50);
+INSERT INTO duty VALUES (1,1,'2024-10-01'),(2,2,'2024-10-02'),(3,3,'2024-10-
+03');
+-- i
+SELECT COUNT(*) FROM bus WHERE capacity > 20;
+-- ii
+SELECT COUNT(*) FROM driver WHERE age > 40;
+-- iii
+SELECT driver_name FROM driver WHERE driver_name LIKE 'S%';
+-- iv (use the depot given)
+SELECT * FROM bus WHERE depot_name = 'Katraj';
+Q1-B Procedure: maximum of two numbers
+CREATE OR REPLACE PROCEDURE max_of_two(a INT, b INT)
+LANGUAGE plpgsql AS $$
+BEGIN
+IF a > b THEN
+RAISE NOTICE 'Maximum = %', a;
+ELSE
+RAISE NOTICE 'Maximum = %', b;
+END IF;
+END; $$;
+CALL max_of_two(8, 12);
+Q2 Round Robin, Gantt chart → Program D
+Slip 21
+Q1-A Customer / Loan (M-M, loan_amt > 0)
+20 / 31CREATE TABLE customer(cust_no INT PRIMARY KEY, cust_name VARCHAR(30), city
+VARCHAR(30));
+CREATE TABLE loan(loan_no INT PRIMARY KEY, loan_amt NUMERIC(12,2) CHECK
+(loan_amt > 0));
+CREATE TABLE borrows(cust_no INT REFERENCES customer(cust_no) ON DELETE
+CASCADE, loan_no INT REFERENCES loan(loan_no) ON DELETE CASCADE, PRIMARY
+KEY(cust_no, loan_no));
+INSERT INTO customer VALUES (1,'Amit','Pune'),(2,'Sneha','Mumbai'),
+(3,'Anil','Nashik');
+INSERT INTO loan VALUES (101,250000),(102,100000),(103,500000);
+INSERT INTO borrows VALUES (1,101),(2,102),(3,103);
+-- i
+SELECT * FROM customer WHERE cust_name LIKE 'A%';
+-- ii
+SELECT city, cust_name FROM customer ORDER BY city;
+-- iii
+SELECT loan_no FROM loan WHERE loan_amt > 200000;
+-- iv (use the customer name given)
+UPDATE customer SET city = 'Mumbai' WHERE city = 'Pune' AND cust_name =
+'Amit';
+Q1-B Function with cursor: all customers sorted by city
+CREATE OR REPLACE FUNCTION cust_sorted() RETURNS void AS $$
+DECLARE
+c CURSOR FOR SELECT * FROM customer ORDER BY city;
+r customer%ROWTYPE;
+BEGIN
+OPEN c;
+LOOP
+FETCH c INTO r;
+EXIT WHEN NOT FOUND;
+RAISE NOTICE '% % %', r.cust_no, r.cust_name, r.city;
+END LOOP;
+CLOSE c;
+END; $$ LANGUAGE plpgsql;
+SELECT cust_sorted();
+Q2 Pre-emptive SJF, Gantt chart → Program C
+Slip 22
+Q1-A Customer / Product (M-M, price > 0)
+21 / 31CREATE TABLE customer(cust_no INT PRIMARY KEY, cust_name VARCHAR(30), city
+VARCHAR(30));
+CREATE TABLE product(product_no INT PRIMARY KEY, pname VARCHAR(30), price
+NUMERIC(10,2) CHECK (price > 0));
+CREATE TABLE buys(cust_no INT REFERENCES customer(cust_no) ON DELETE CASCADE,
+product_no INT REFERENCES product(product_no) ON DELETE CASCADE, PRIMARY
+KEY(cust_no, product_no));
+INSERT INTO customer VALUES (1,'ANITA','Pune'),(2,'Rahul','Mumbai'),
+(3,'Sheela','Pune');
+INSERT INTO product VALUES (1,'Mouse',500),(2,'Keyboard',1500),
+(3,'Monitor',9000);
+INSERT INTO buys VALUES (1,1),(2,2),(3,3);
+-- i (ILIKE ignores case, safe either way)
+SELECT * FROM customer WHERE cust_name ILIKE '%a';
+-- ii
+SELECT COUNT(*) FROM product WHERE price > 1000;
+-- iii
+UPDATE product SET price = price * 1.05;
+-- iv (use the city given)
+SELECT * FROM customer WHERE city = 'Pune';
+Q1-B Procedure addrecords: add a customer
+CREATE OR REPLACE PROCEDURE addrecords(p_no INT, p_name VARCHAR, p_city
+VARCHAR)
+LANGUAGE plpgsql AS $$
+BEGIN
+INSERT INTO customer VALUES (p_no, p_name, p_city);
+END; $$;
+CALL addrecords(4, 'Ketan', 'Nashik');
+Q2 Non-pre-emptive SJF, Gantt chart → Program B
+Slip 23
+Q1-A Student / Subject (M-M, descriptive attribute mark)
+22 / 31CREATE TABLE student(rno INT PRIMARY KEY, name VARCHAR(30), city
+VARCHAR(30));
+CREATE TABLE subject(subno INT PRIMARY KEY, subname VARCHAR(30), teachername
+VARCHAR(30));
+CREATE TABLE marks(rno INT REFERENCES student(rno) ON DELETE CASCADE, subno
+INT REFERENCES subject(subno) ON DELETE CASCADE, mark INT, PRIMARY KEY(rno,
+subno));
+INSERT INTO student VALUES (1,'Amit','Pune'),(2,'Sneha','Mumbai'),
+(3,'Ravi','Pune');
+INSERT INTO subject VALUES (1,'OS','Prof. Patil'),(2,'DBMS','Prof. Patil'),
+(3,'Java','Prof. Joshi');
+INSERT INTO marks VALUES (1,1,80),(2,2,75),(3,3,90);
+-- i (use the city given)
+SELECT * FROM student WHERE city = 'Pune';
+-- ii (use the teacher given)
+SELECT COUNT(*) FROM subject WHERE teachername = 'Prof. Patil';
+-- iii
+SELECT teachername FROM subject WHERE subname = 'OS';
+-- iv (use the name given)
+DELETE FROM student WHERE name = 'Ravi';
+Q1-B Procedure addrecords: add a student
+CREATE OR REPLACE PROCEDURE addrecords(p_rno INT, p_name VARCHAR, p_city
+VARCHAR)
+LANGUAGE plpgsql AS $$
+BEGIN
+INSERT INTO student VALUES (p_rno, p_name, p_city);
+END; $$;
+CALL addrecords(4, 'Priya', 'Nashik');
+Q2 Round Robin, Gantt chart → Program D
+Slip 24
+Q1-A Author / Book (1-M)
+23 / 31CREATE TABLE author(aid INT PRIMARY KEY, aname VARCHAR(30), mobile_number
+VARCHAR(15), city VARCHAR(30));
+CREATE TABLE book(bid INT PRIMARY KEY, btitle VARCHAR(40), price
+NUMERIC(8,2), publication VARCHAR(30), aid INT REFERENCES author(aid));
+INSERT INTO author VALUES (1,'Suresh','9800000000','Pune'),
+(2,'Meera','9811111111','Mumbai'),(3,'Sanjay','9822222222','Nashik');
+INSERT INTO book VALUES (1,'Learn SQL',450,'Prentice Hall',1),(2,'Java
+Basics',600,'Prentice Hall',2),(3,'OS Concepts',750,'Pearson',3);
+-- i
+SELECT aname FROM author WHERE aname LIKE 'S%';
+-- ii
+SELECT SUM(price) FROM book WHERE publication = 'Prentice Hall';
+-- iii (use the author given)
+UPDATE author SET mobile_number = '9844567822' WHERE aname = 'Suresh';
+-- iv (use the author given)
+SELECT b.* FROM book b JOIN author a ON a.aid = b.aid WHERE a.aname =
+'Suresh';
+Q1-B Function max_price
+CREATE OR REPLACE FUNCTION max_price() RETURNS NUMERIC AS $$
+DECLARE m NUMERIC;
+BEGIN
+SELECT MAX(price) INTO m FROM book;
+RETURN m;
+END; $$ LANGUAGE plpgsql;
+SELECT max_price();
+Q2 Banker's algorithm, need matrix → Program E1
+Slip 25
+Q1-A Department / Professor (1-M)
+CREATE TABLE department(dno INT PRIMARY KEY, dname VARCHAR(30), location
+VARCHAR(30));
+CREATE TABLE professor(prof_no INT PRIMARY KEY, prof_name VARCHAR(30),
+designation VARCHAR(30), salary NUMERIC(10,2), dno INT REFERENCES
+department(dno));
+INSERT INTO department VALUES (1,'Computer','Pune'),(2,'Physics','Mumbai'),
+(3,'Maths','Nashik');
+INSERT INTO professor VALUES (1,'Kumar','Professor',90000,1),
+(2,'Sneha','Lecturer',50000,2),(3,'Tushar','Professor',85000,1);
+24 / 31-- i
+SELECT AVG(salary) FROM professor;
+-- ii (use the location given)
+SELECT * FROM department WHERE location = 'Pune';
+-- iii
+SELECT * FROM professor WHERE prof_name LIKE '%r';
+-- iv
+SELECT p.* FROM professor p JOIN department d ON d.dno = p.dno WHERE d.dname
+= 'Computer';
+Q1-B Procedure display_message
+CREATE OR REPLACE PROCEDURE display_message()
+LANGUAGE plpgsql AS $$
+BEGIN
+RAISE NOTICE 'Welcome to RDBMS world!!!!.';
+END; $$;
+CALL display_message();
+Q2 Need matrix with the fixed data in the question → Program E2
+Q.2 – Operating System Programs (Python 3)
+Each program prints the Gantt chart, CT, TAT, WT and both averages. Show only what the
+slip asks for, or just leave it all on. Formulas: TAT = CT − AT, WT = TAT − BT.
+Program A – FCFS (Slips 1, 2, 13, 14, 19)
+n = int(input('Enter number of processes: '))
+at, bt = [], []
+for i in range(n):
+at.append(int(input(f'P{i+1} arrival time: ')))
+bt.append(int(input(f'P{i+1} burst time: ')))
+order = sorted(range(n), key=lambda i: (at[i], i))
+time = 0
+gantt = []
+ct = [0] * n
+for i in order:
+if time < at[i]:
+gantt.append(('Idle', time, at[i]))
+time = at[i]
+gantt.append((f'P{i+1}', time, time + bt[i]))
+time += bt[i]
+25 / 31ct[i] = time
+tat = [ct[i] - at[i] for i in range(n)]
+wt = [tat[i] - bt[i] for i in range(n)]
+print('Gantt Chart:')
+print(' '.join(f'| {g[0]} ({g[1]}-{g[2]})' for g in gantt) + ' |')
+print('PID AT BT CT TAT WT')
+for i in range(n):
+print(f'P{i+1} {at[i]} {bt[i]} {ct[i]} {tat[i]} {wt[i]}')
+print('Average Waiting Time =', sum(wt) / n)
+print('Average Turnaround Time =', sum(tat) / n)
+Program B – Non-pre-emptive SJF (Slips 5, 6, 11, 12, 22)
+n = int(input('Enter number of processes: '))
+at, bt = [], []
+for i in range(n):
+at.append(int(input(f'P{i+1} arrival time: ')))
+bt.append(int(input(f'P{i+1} burst time: ')))
+done = [False] * n
+ct = [0] * n
+gantt = []
+time = 0
+completed = 0
+while completed < n:
+ready = [i for i in range(n) if at[i] <= time and not done[i]]
+if not ready:
+nxt = min(at[i] for i in range(n) if not done[i])
+gantt.append(('Idle', time, nxt))
+time = nxt
+continue
+i = min(ready, key=lambda x: (bt[x], at[x]))
+gantt.append((f'P{i+1}', time, time + bt[i]))
+time += bt[i]
+ct[i] = time
+done[i] = True
+completed += 1
+tat = [ct[i] - at[i] for i in range(n)]
+wt = [tat[i] - bt[i] for i in range(n)]
+print('Gantt Chart:')
+print(' '.join(f'| {g[0]} ({g[1]}-{g[2]})' for g in gantt) + ' |')
+26 / 31print('PID AT BT CT TAT WT')
+for i in range(n):
+print(f'P{i+1} {at[i]} {bt[i]} {ct[i]} {tat[i]} {wt[i]}')
+print('Average Waiting Time =', sum(wt) / n)
+print('Average Turnaround Time =', sum(tat) / n)
+Program C – Pre-emptive SJF / SRTF (Slips 3, 4, 15, 16, 21)
+n = int(input('Enter number of processes: '))
+at, bt = [], []
+for i in range(n):
+at.append(int(input(f'P{i+1} arrival time: ')))
+bt.append(int(input(f'P{i+1} burst time: ')))
+rem = bt[:]
+ct = [0] * n
+gantt = []
+time = 0
+done = 0
+def add(label, s, e):
+if gantt and gantt[-1][0] == label and gantt[-1][2] == s:
+gantt[-1] = (label, gantt[-1][1], e)
+else:
+gantt.append((label, s, e))
+while done < n:
+ready = [i for i in range(n) if at[i] <= time and rem[i] > 0]
+if not ready:
+add('Idle', time, time + 1)
+time += 1
+continue
+i = min(ready, key=lambda x: (rem[x], at[x]))
+add(f'P{i+1}', time, time + 1)
+rem[i] -= 1
+time += 1
+if rem[i] == 0:
+done += 1
+ct[i] = time
+tat = [ct[i] - at[i] for i in range(n)]
+wt = [tat[i] - bt[i] for i in range(n)]
+print('Gantt Chart:')
+print(' '.join(f'| {g[0]} ({g[1]}-{g[2]})' for g in gantt) + ' |')
+27 / 31print('PID AT BT CT TAT WT')
+for i in range(n):
+print(f'P{i+1} {at[i]} {bt[i]} {ct[i]} {tat[i]} {wt[i]}')
+print('Average Waiting Time =', sum(wt) / n)
+print('Average Turnaround Time =', sum(tat) / n)
+Program D – Round Robin (Slips 7, 17, 18, 20, 23)
+from collections import deque
+n = int(input('Enter number of processes: '))
+at, bt = [], []
+for i in range(n):
+at.append(int(input(f'P{i+1} arrival time: ')))
+bt.append(int(input(f'P{i+1} burst time: ')))
+tq = int(input('Enter time quantum: '))
+rem = bt[:]
+ct = [0] * n
+gantt = []
+q = deque()
+added = [False] * n
+time = 0
+completed = 0
+def add_arrivals():
+for i in sorted(range(n), key=lambda x: at[x]):
+if not added[i] and at[i] <= time:
+q.append(i)
+added[i] = True
+add_arrivals()
+while completed < n:
+if not q:
+nxt = min(at[i] for i in range(n) if not added[i])
+gantt.append(('Idle', time, nxt))
+time = nxt
+add_arrivals()
+continue
+i = q.popleft()
+run = min(tq, rem[i])
+gantt.append((f'P{i+1}', time, time + run))
+time += run
+rem[i] -= run
+add_arrivals()
+28 / 31if rem[i] > 0:
+q.append(i)
+else:
+completed += 1
+ct[i] = time
+tat = [ct[i] - at[i] for i in range(n)]
+wt = [tat[i] - bt[i] for i in range(n)]
+print('Gantt Chart:')
+print(' '.join(f'| {g[0]} ({g[1]}-{g[2]})' for g in gantt) + ' |')
+print('PID AT BT CT TAT WT')
+for i in range(n):
+print(f'P{i+1} {at[i]} {bt[i]} {ct[i]} {tat[i]} {wt[i]}')
+print('Average Waiting Time =', sum(wt) / n)
+print('Average Turnaround Time =', sum(tat) / n)
+Program E1 – Banker's algorithm, need matrix with user input
+(Slips 8, 9, 24)
+m = int(input('Enter number of processes: '))
+n = int(input('Enter number of resource types: '))
+available = list(map(int, input('Enter Available instances (space separated):
+').split()))
+alloc, mx = [], []
+for i in range(m):
+alloc.append(list(map(int, input(f'P{i+1} Allocation (space separated):
+').split())))
+for i in range(m):
+mx.append(list(map(int, input(f'P{i+1} Max (space separated):
+').split())))
+need = [[mx[i][j] - alloc[i][j] for j in range(n)] for i in range(m)]
+print('Process Allocation Max Need')
+for i in range(m):
+print(f'P{i+1}', alloc[i], mx[i], need[i])
+print('Available =', available)
+# Bonus for viva: safety check
+work = available[:]
+finish = [False] * m
+seq = []
+while len(seq) < m:
+29 / 31found = False
+for i in range(m):
+if not finish[i] and all(need[i][j] <= work[j] for j in range(n)):
+for j in range(n):
+work[j] += alloc[i][j]
+finish[i] = True
+seq.append(f'P{i+1}')
+found = True
+if not found:
+break
+if len(seq) == m:
+print('System is in SAFE state. Safe sequence:', ' -> '.join(seq))
+else:
+print('System is NOT in a safe state')
+Program E2 – Fixed data from the question (Slips 10, 25)
+alloc = [[0,1,0],[2,0,0],[3,0,2],[2,1,1],[0,0,2]]
+mx = [[7,5,3],[3,2,2],[9,0,2],[2,2,2],[4,3,3]]
+m, n = 5, 3
+available = list(map(int, input('Enter Available (A B C), e.g. 3 3 2:
+').split()))
+need = [[mx[i][j] - alloc[i][j] for j in range(n)] for i in range(m)]
+print('Process Allocation(A B C) Max(A B C) Need(A B C)')
+for i in range(m):
+print(f'P{i+1} {alloc[i]} {mx[i]} {need[i]}')
+print('Available =', available)
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My City</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f0f8ff;
-            text-align: center;
-            margin: 20px;
-        }
-
-        h1 {
-            color: red;
-            font-size: 42px;
-            margin-bottom: 30px;
-        }
-
-        .landmark {
-            margin: 30px 0;
-        }
-
-        .landmark h2 {
-            margin-bottom: 10px;
-        }
-
-        .shanivar {
-            color: blue;
-            font-family: Georgia, serif;
-            font-style: italic;
-        }
-
-        .dagdusheth {
-            color: green;
-            font-family: "Courier New", monospace;
-            font-weight: bold;
-        }
-
-        .aga {
-            color: purple;
-            font-family: Verdana, sans-serif;
-            text-decoration: underline;
-        }
-
-        img {
-            width: 300px;
-            height: 200px;
-            border-radius: 10px;
-            border: 2px solid #333;
-            cursor: pointer;
-        }
-
-        .history {
-            display: none;
-            margin-top: 10px;
-            font-size: 16px;
-            color: #333;
-            width: 70%;
-            margin-left: auto;
-            margin-right: auto;
-        }
-    </style>
-</head>
-<body>
-
-    <!-- City Name -->
-    <h1>Pune</h1>
-
-    <!-- Landmark 1 -->
-    <div class="landmark">
-        <h2 class="shanivar">Shaniwar Wada</h2>
-        <a href="javascript:void(0);" onclick="toggleHistory('history1')">
-            <img src="https://upload.wikimedia.org/wikipedia/commons/5/5b/Shaniwarwada_Pune.jpg" alt="Shaniwar Wada">
-        </a>
-        <p id="history1" class="history">
-            Shaniwar Wada is a historical fortification in Pune built in 1732. It was the seat of the Peshwas of the Maratha Empire and is one of the most famous landmarks of Pune.
-        </p>
-    </div>
-
-    <!-- Landmark 2 -->
-    <div class="landmark">
-        <h2 class="dagdusheth">Dagdusheth Halwai Ganpati</h2>
-        <a href="javascript:void(0);" onclick="toggleHistory('history2')">
-            <img src="https://upload.wikimedia.org/wikipedia/commons/3/35/Dagdusheth_Ganpati.jpg" alt="Dagdusheth Halwai Ganpati">
-        </a>
-        <p id="history2" class="history">
-            Dagdusheth Halwai Ganpati is one of the most famous Ganesh temples in Pune. It was established over 100 years ago and is known for its grand celebrations during Ganesh Festival.
-        </p>
-    </div>
-
-    <!-- Landmark 3 -->
-    <div class="landmark">
-        <h2 class="aga">Aga Khan Palace</h2>
-        <a href="javascript:void(0);" onclick="toggleHistory('history3')">
-            <img src="https://upload.wikimedia.org/wikipedia/commons/0/08/Aga_Khan_Palace_Pune.jpg" alt="Aga Khan Palace">
-        </a>
-        <p id="history3" class="history">
-            Aga Khan Palace was built in 1892 by Sultan Muhammed Shah Aga Khan III. It is an important historical monument where Mahatma Gandhi was imprisoned during the Quit India Movement.
-        </p>
-    </div>
-
-    <script>
-        function toggleHistory(id) {
-            let historyText = document.getElementById(id);
-
-            if (historyText.style.display === "none" || historyText.style.display === "") {
-                historyText.style.display = "block";
-            } else {
-                historyText.style.display = "none";
-            }
-        }
-    </script>
-
-</body>
-</html>
-
-
-
-Q2)
-
-----------------XML-----------------
-
-<!-- BOOK.xml -->
-<?xml version="1.0" encoding="UTF-8"?>
-<BookInfo>
-    <Book>
-        <BookNo>101</BookNo>
-        <BookName>Python Programming</BookName>
-        <AuthorName>John Smith</AuthorName>
-        <Price>450</Price>
-        <Year>2020</Year>
-    </Book>
-
-    <Book>
-        <BookNo>102</BookNo>
-        <BookName>Web Development</BookName>
-        <AuthorName>David Miller</AuthorName>
-        <Price>550</Price>
-        <Year>2021</Year>
-    </Book>
-
-    <Book>
-        <BookNo>103</BookNo>
-        <BookName>Database Systems</BookName>
-        <AuthorName>James Brown</AuthorName>
-        <Price>600</Price>
-        <Year>2019</Year>
-    </Book>
-
-    <Book>
-        <BookNo>104</BookNo>
-        <BookName>Java Basics</BookName>
-        <AuthorName>Emily Clark</AuthorName>
-        <Price>400</Price>
-        <Year>2018</Year>
-    </Book>
-
-    <Book>
-        <BookNo>105</BookNo>
-        <BookName>Cloud Computing</BookName>
-        <AuthorName>Michael Lee</AuthorName>
-        <Price>700</Price>
-        <Year>2022</Year>
-    </Book>
-</BookInfo>
-
-------------------------PHP-------------------------
-
-<?php
-// readbook.php
-
-$xml = new DOMDocument();
-$xml->load("BOOK.xml");
-
-$books = $xml->getElementsByTagName("Book");
-
-echo "<h2>Book Information</h2>";
-
-foreach ($books as $book) {
-    $bookNo = $book->getElementsByTagName("BookNo")->item(0)->nodeValue;
-    $bookName = $book->getElementsByTagName("BookName")->item(0)->nodeValue;
-    $authorName = $book->getElementsByTagName("AuthorName")->item(0)->nodeValue;
-    $price = $book->getElementsByTagName("Price")->item(0)->nodeValue;
-    $year = $book->getElementsByTagName("Year")->item(0)->nodeValue;
-
-    echo "<b>Book No:</b> " . $bookNo . "<br>";
-    echo "<b>Book Name:</b> " . $bookName . "<br>";
-    echo "<b>Author Name:</b> " . $authorName . "<br>";
-    echo "<b>Price:</b> " . $price . "<br>";
-    echo "<b>Year:</b> " . $year . "<br>";
-    echo "<hr>";
-}
-?>
