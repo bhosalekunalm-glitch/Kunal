@@ -1,82 +1,24 @@
-Q1))
-
-<?php
-session_start();
-
-if (!isset($_SESSION['count'])) {
-    $_SESSION['count'] = 1;
-} else {
-    $_SESSION['count']++;
-}
-
-echo "<h2>Page Access Counter</h2>";
-echo "You have visited this page " . $_SESSION['count'] . " times in this session.";
-?>
-
-
-Q2)
-
-
-<!-- form.php -->
-<html>
-<head>
-    <title>Arithmetic Operation</title>
-</head>
-<body>
-    <h2>Arithmetic Calculator</h2>
-
-    <form action="result.php" method="post">
-        Enter First Number:
-        <input type="text" name="num1"><br><br>
-
-        Enter Second Number:
-        <input type="text" name="num2"><br><br>
-
-        Select Operation:<br>
-        <input type="radio" name="op" value="add" checked> Add<br>
-        <input type="radio" name="op" value="sub"> Subtract<br>
-        <input type="radio" name="op" value="mul"> Multiply<br>
-        <input type="radio" name="op" value="div"> Divide<br><br>
-
-        <input type="submit" value="Calculate">
-    </form>
-</body>
-</html>
-
-
-<!-- result.php -->
-<?php
-function calculate($a = 0, $b = 0, $op = "add")
-{
-    switch ($op) {
-        case "add":
-            return $a + $b;
-        case "sub":
-            return $a - $b;
-        case "mul":
-            return $a * $b;
-        case "div":
-            return $b != 0 ? $a / $b : "Cannot divide by zero";
-        default:
-            return 0;
-    }
-}
-
-$num1 = $_POST['num1'];
-$num2 = $_POST['num2'];
-$op = $_POST['op'];
-
-$result = calculate($num1, $num2, $op);
-?>
-
-<html>
-<head>
-    <title>Result</title>
-</head>
-<body>
-    <h2>Calculation Result</h2>
-    <form>
-        Result: <input type="text" value="<?php echo $result; ?>">
-    </form>
-</body>
-</html>
+CREATE TABLE room(room_no INT PRIMARY KEY, room_name VARCHAR(30), room_type
+VARCHAR(10) CHECK (room_type IN ('AC','NonAC')), charges NUMERIC(8,2));
+CREATE TABLE guest(guest_code INT PRIMARY KEY, gname VARCHAR(30), city
+VARCHAR(30), no_of_persons INT, room_no INT UNIQUE REFERENCES room(room_no));
+INSERT INTO room VALUES (101,'Deluxe','AC',3000),
+(102,'Standard','NonAC',1500),(103,'Suite','AC',5000),
+(104,'Economy','NonAC',1000);
+INSERT INTO guest VALUES (1,'Sachin','Pune',2,101),(2,'Amit','Mumbai',3,102),
+(3,'Sneha','Nashik',1,103),(4,'Rahul','Pune',4,104);
+-- i
+SELECT * FROM guest WHERE gname LIKE 'S%';
+-- ii
+UPDATE room SET charges = charges * 1.15 WHERE room_type = 'AC';
+-- iii
+SELECT MIN(charges) FROM room;
+-- iv
+SELECT gname FROM guest ORDER BY city;
+1 / 31Q1-B Procedure: sum and product
+CREATE OR REPLACE PROCEDURE sum_prod(a INT, b INT)
+LANGUAGE plpgsql AS $$
+BEGIN
+RAISE NOTICE 'Sum = %, Product = %', a + b, a * b;
+END; $$;
+CALL sum_prod(5, 4);
